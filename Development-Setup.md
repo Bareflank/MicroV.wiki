@@ -191,7 +191,7 @@ https://code.visualstudio.com/docs/remote/troubleshooting
 
 Of course you can use whatever set up you want, but this might be a good starting point if you don't have any specific preferences. 
 
-Final Notes:
+# Final Notes:
 
 To actually build and run the project, see the README on the top of the repo as nothing changes there. 
 
