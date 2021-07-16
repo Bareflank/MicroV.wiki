@@ -5,7 +5,8 @@ The following provides some templates for creating comment blocks in MicroV.
 # Single Line Template
 
 All single line comments use the following form:
-```
+``` cpp
+/// @brief <short description>
 ```
 
 # Classes/Structs/Enum Templates
@@ -28,7 +29,7 @@ All object types use the following (remove fields that are not used, and all com
 # Function Templates
 
 All functions use the following (remove fields that are not used, and all comment blocks should end with an empty ///)::
-```
+``` cpp
 /// <!-- description -->
 ///   @brief <description>
 ///   @related <non member functions related to a specific class, usually not needed>
@@ -46,7 +47,7 @@ All functions use the following (remove fields that are not used, and all commen
 # VSCode Snippets
 
 The following can be used with VSCode to automate the process of adding a function. Once created, as above, remove fields that are not used, but make sure the block ends with an empty ///
-```
+``` json
 {
     "Function Comment": {
         "prefix": "comment_function",
