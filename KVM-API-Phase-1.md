@@ -32,51 +32,60 @@ KVM_SET_REGS                      | Required | Easy       | Small  | Not Started
 KVM_GET_SREGS                     | Required | Easy       | Small  | Not Started
 KVM_SET_SREGS                     | Required | Easy       | Small  | Not Started
 KVM_TRANSLATE                     | No       | N/A        | N/A    | N/A
-KVM_INTERRUPT                     | Required | Meduim     | Medium | Not Started
+KVM_INTERRUPT                     | Required | Medium     | Medium | Not Started
 KVM_GET_MSRS                      | Required | Easy       | Small  | 
 KVM_SET_MSRS                      | Required | Easy       | Small  | Not Started
-KVM_SET_CPUID                     | Maybe    | Medium     | Medium | Not Started
+KVM_GET_CPUID                     | Maybe    | Medium     | Medium | Not Started
+KVM_GET_CPUID                     | Maybe    | Medium     | Medium | Not Started
+KVM_SET_CPUID2                    | Maybe    | Medium     | Medium | Not Started
+KVM_SET_CPUID2                    | Maybe    | Medium     | Medium | Not Started
 KVM_SET_SIGNAL_MASK               | No       | N/A        | N/A    | N/A
 KVM_GET_FPU                       | Required | Easy       | Small  | Not Started
 KVM_SET_FPU                       | Required | Easy       | Small  | Not Started
-KVM_CREATE_IRQCHIP                | No       | N/A        | N/A    | N/A
-KVM_IRQ_LINE                      | No       | N/A        | N/A    | N/A
-KVM_GET_IRQCHIP                   | No       | N/A        | N/A    | N/A
-KVM_SET_IRQCHIP                   | No       | N/A        | N/A    | N/A
+KVM_CREATE_IRQCHIP                | Required | Hard       | Medium | Not Started
+KVM_IRQ_LINE                      | Required | Easy       | Small  | Not Started
+KVM_GET_IRQCHIP                   | Required | Easy       | Small  | Not Started
+KVM_SET_IRQCHIP                   | Required | Easy       | Small  | Not Started
 KVM_XEN_HVM_CONFIG                | No       | N/A        | N/A    | N/A
 KVM_GET_CLOCK                     | No       | N/A        | N/A    | N/A
 KVM_SET_CLOCK                     | No       | N/A        | N/A    | N/A
-KVM_GET_VCPU_EVENTS               | No       | N/A        | N/A    | N/A
-KVM_SET_VCPU_EVENTS               | No       | N/A        | N/A    | N/A
+KVM_GET_VCPU_EVENTS               | Required | Easy       | Medium | Not Started
+KVM_SET_VCPU_EVENTS               | Required | Easy       | Medium | Not Started
 KVM_GET_DEBUGREGS                 | Required | Easy       | Small  | Not Started
 KVM_SET_DEBUGREGS                 | Required | Easy       | Small  | Not Started
-KVM_SET_USER_MEMORY_REGION        | Required | Meduim     | Medium | Not Started
-KVM_SET_TSS_ADDR                  | Required | Easy       | Small  | Not Started
+KVM_SET_USER_MEMORY_REGION        | Required | Medium     | Medium | Not Started
+KVM_SET_TSS_ADDR                  | No       | N/A        | N/A    | N/A
 KVM_ENABLE_CAP                    | Required | Easy       | Small  | Not Started
-KVM_SET_IDENTITY_MAP_ADDR         | Required | Easy       | Small  | Not Started
+KVM_GET_MP_STATE                  | Required | Easy       | Small  | Not Started
+KVM_SET_MP_STATE                  | Required | Easy       | Small  | Not Started
+KVM_SET_IDENTITY_MAP_ADDR         | No       | N/A        | N/A    | N/A
 KVM_SET_BOOT_CPU_ID               | No       | N/A        | N/A    | N/A
 KVM_GET_XSAVE                     | Required | Easy       | Small  | Not Started
 KVM_SET_XSAVE                     | Required | Easy       | Small  | Not Started
 KVM_GET_XCRS                      | Required | Easy       | Small  | Not Started
 KVM_SET_XCRS                      | Required | Easy       | Small  | Not Started
-KVM_GET_SUPPORTED_CPUID           | No       | N/A        | N/A    | N/A
-KVM_SET_GSI_ROUTING               | No       | N/A        | N/A    | N/A
+KVM_GET_SUPPORTED_CPUID           | Required | Easy       | Small  | Not Started
+KVM_SET_GSI_ROUTING               | Required | Hard       | Medium | Not Started
 KVM_SET_TSC_KHZ                   | No       | N/A        | N/A    | N/A
 KVM_GET_TSC_KHZ                   | Required | Easy       | Medium | Not Started
-KVM_GET_LAPIC                     | No       | N/A        | N/A    | N/A
-KVM_SET_LAPIC                     | No       | N/A        | N/A    | N/A
-KVM_IOEVENTFD                     | No       | N/A        | N/A    | N/A
-KVM_NMI No N/A                    | No       | N/A        | N/A    | N/A
+KVM_GET_LAPIC                     | Required | Easy       | Small  | Not Started
+KVM_SET_LAPIC                     | Required | Easy       | Small  | Not Started
+KVM_IOEVENTFD                     | Required | Easy       | Medium | Not Started
+KVM_NMI                           | No       | N/A        | N/A    | N/A
 KVM_SET_ONE_REG                   | No       | N/A        | N/A    | N/A
-KVM_GET_ONE_REG                   | No       | N/A        | N/A    | N/A
-KVM_KVMCLOCK_CTRL                 | No       | N/A        | N/A    | N/A
-KVM_SIGNAL_MSI                    | No       | N/A        | N/A    | N/A
-KVM_CREATE_PIT2                   | No       | N/A        | N/A    | N/A
-KVM_GET_PIT2                      | No       | N/A        | N/A    | N/A
-KVM_SET_PIT2                      | No       | N/A        | N/A    | N/A
-KVM_IRQFD                         | No       | N/A        | N/A    | N/A
+KVM_GET_ONE_REG                   | Required | Easy       | Small  | Not Started
+KVM_KVMCLOCK_CTRL                 | Required | Easy       | Small  | Not Started
+KVM_SIGNAL_MSI                    | Required | Medium     | Medium | Not Started
+KVM_CREATE_PIT2                   | Required | Medium     | Medium | Not Started
+KVM_GET_PIT2                      | Required | Easy       | Small  | Not Started
+KVM_SET_PIT2                      | Required | Easy       | Small  | Not Started
+KVM_IRQFD                         | Required | Medium     | Medium | Not Started
+KVM_CREATE_DEVICE                 | Maybe    | Medium     | Medium | Not Started
+KVM_SET_DEVICE_ATTR               | Maybe    | Easy       | Small  | Not Started
+KVM_GET_DEVICE_ATTR               | Maybe    | Easy       | Small  | Not Started
+KVM_HAS_DEVICE_ATTR               | Maybe    | Easy       | Small  | Not Started
 KVM_SET_GUEST_DEBUG               | No       | N/A        | N/A    | N/A
-KVM_GET_EMULATED_CPUID            | No       | N/A        | N/A    | N/A
+KVM_GET_EMULATED_CPUID            | Required | Easy       | Small  | Not Started
 KVM_SMI                           | No       | N/A        | N/A    | N/A
 KVM_REINJECT_CONTROL              | No       | N/A        | N/A    | N/A
 KVM_X86_GET_MCE_CAP_SUPPORTED     | No       | N/A        | N/A    | N/A
