@@ -357,28 +357,7 @@ To handle PP management, all PPs will be stored in a pp_pool_t. The pp_pool_t wi
 The pp_pool_t will NOT return a pointer to a pp_t for any functions. The pp_t is an internal resource to the pp_pool_t. Returning a pointer would create a train wreck. If a resource needs something from a PP, it will use the PP's ID and call the pool. The pool will find the correct PP and set/get as needed. Since a static array is used, the overhead is negligible (similar to a vtable lookup).
 
 ### pp_pool_t
-Stores all of the PPs, and is the external interface for working with PPs.
-
-#### initialize
-#### release
-#### create
-#### destroy
-#### shared_page_get<T>
-#### shared_page_set
-#### cpuid_get_supported
-#### cpuid_get_permissable
-#### cpuid_get_emulated
-#### reg_get_supported
-#### reg_get_permissable
-#### reg_get_emulated
-#### tsc_get_khz
-#### tsc_set_khz
-#### lapic_get_reg
-#### lapic_set_reg
-#### lapic_add_timer
-#### lapic_get_timer
-#### lapic_set_timer
-#### lapic_next_timer_to_expire
+Stores all of the PPs, and is the external interface for working with PPs. For more information on the APIs the pool provides, see the pp_t below. The only difference is the addition of a PPID to look up the PP to forward the arguments to.
 
 ### pp_t
 Represents a PP. Is only accessible from the pp_pool_t.
@@ -395,10 +374,13 @@ Represents a PP. Is only accessible from the pp_pool_t.
 #### reg_get_supported
 #### reg_get_permissable
 #### reg_get_emulated
+#### msr_get_supported
+#### msr_get_permissable
+#### msr_get_emulated
 #### tsc_get_khz
 #### tsc_set_khz
-#### lapic_get_reg
-#### lapic_set_reg
+#### lapic_get
+#### lapic_set
 #### lapic_add_timer
 #### lapic_get_timer
 #### lapic_set_timer
@@ -413,25 +395,7 @@ To handle VM management, all VMs will be stored in a vm_pool_t. The vm_pool_t wi
 The vm_pool_t will NOT return a pointer to a vm_t for any functions. The vm_t is an internal resource to the vm_pool_t. Returning a pointer would create a train wreck. If a resource needs something from a VM, it will use the VM's ID and call the pool. The pool will find the correct VM and set/get as needed. Since a static array is used, the overhead is negligible (similar to a vtable lookup).
 
 ### vm_pool_t
-Stores all of the VMs, and is the external interface for working with VMs.
-
-#### initialize
-#### release
-#### create
-#### destroy
-#### io_trap
-#### io_trappable
-#### mmio_map
-#### mmio_unmap
-#### mmio_trap
-#### mmio_trappable
-#### irqchip_get
-#### irqchip_set
-#### irqchip_get_mode
-#### irqchip_set_mode
-#### irqchip_get_routing
-#### irqchip_set_routing
-#### irqchip_route
+Stores all of the VMs, and is the external interface for working with VMs. For more information on the APIs the pool provides, see the vm_t below. The only difference is the addition of a VMID to look up the VM to forward the arguments to.
 
 ### vm_t
 Represents a VM. Is only accessible from the vm_pool_t.
@@ -446,13 +410,15 @@ Represents a VM. Is only accessible from the vm_pool_t.
 #### mmio_unmap
 #### mmio_trap
 #### mmio_trappable
-#### irqchip_get_all
-#### irqchip_set_all
-#### irqchip_get_mode
-#### irqchip_set_mode
-#### irqchip_get_routing
-#### irqchip_set_routing
-#### irqchip_route
+#### ioapic_get
+#### ioapic_set
+#### ioapic_get_all
+#### ioapic_set_all
+#### ioapic_get_mode
+#### ioapic_set_mode
+#### ioapic_get_routing
+#### ioapic_set_routing
+#### ioapic_route
 
 ## VP Management
 
@@ -463,14 +429,7 @@ To handle VP management, all VPs will be stored in a vp_pool_t. The vp_pool_t wi
 The vp_pool_t will NOT return a pointer to a vp_t for any functions. The vp_t is an internal resource to the vp_pool_t. Returning a pointer would create a train wreck. If a resource needs something from a VP, it will use the VP's ID and call the pool. The pool will find the correct VP and set/get as needed. Since a static array is used, the overhead is negligible (similar to a vtable lookup).
 
 ### vp_pool_t
-Stores all of the VPs, and is the external interface for working with VPs.
-
-#### initialize
-#### release
-#### create
-#### destroy
-#### assigned_vm
-#### assigned_pp
+Stores all of the VPs, and is the external interface for working with VPs. For more information on the APIs the pool provides, see the vp_t below. The only difference is the addition of a VPID to look up the VP to forward the arguments to.
 
 ### vp_t
 Represents a VP. Is only accessible from the vp_pool_t.
@@ -491,41 +450,7 @@ To handle VPS management, all VPSs will be stored in a vps_pool_t. The vps_pool_
 The vps_pool_t will NOT return a pointer to a vps_t for any functions. The vps_t is an internal resource to the vps_pool_t. Returning a pointer would create a train wreck. If a resource needs something from a VPS, it will use the VPS's ID and call the pool. The pool will find the correct VPS and set/get as needed. Since a static array is used, the overhead is negligible (similar to a vtable lookup).
 
 ### vps_pool_t
-Stores all of the VPSs, and is the external interface for working with VPSs.
-
-#### initialize
-#### release
-#### create
-#### destroy
-#### assigned_vm
-#### assigned_vp
-#### cpuid_get_all
-#### cpuid_set_all
-#### cpuid_get_leaf
-#### cpuid_set_leaf
-#### reg_get
-#### reg_set
-#### reg_trap
-#### reg_get_general
-#### reg_set_general
-#### reg_get_system
-#### reg_set_system
-#### reg_get_debug
-#### reg_set_debug
-#### fpu_get_all
-#### fpu_set_all
-#### xsave_get_all
-#### xsave_set_all
-#### lapic_get_all
-#### lapic_set_all
-#### lapic_get_reg
-#### lapic_set_reg
-#### lapic_add_vector
-#### lapic_next_vector_to_deliver
-#### lapic_eoi
-#### status_get_mp_state
-#### status_set_mp_state
-#### run
+Stores all of the VPSs, and is the external interface for working with VPSs. For more information on the APIs the pool provides, see the vpsp_t below. The only difference is the addition of a VPSID to look up the VPS to forward the arguments to.
 
 ### vps_t
 Represents a VPS. Is only accessible from the vps_pool_t.
@@ -536,75 +461,162 @@ Represents a VPS. Is only accessible from the vps_pool_t.
 #### destroy
 #### assigned_vm
 #### assigned_vp
+#### cpuid_get
+#### cpuid_set
 #### cpuid_get_all
 #### cpuid_set_all
-#### cpuid_get_leaf
-#### cpuid_set_leaf
 #### reg_get
 #### reg_set
-#### reg_trap
+#### reg_get_all
+#### reg_set_all
 #### reg_get_general
 #### reg_set_general
 #### reg_get_system
 #### reg_set_system
 #### reg_get_debug
 #### reg_set_debug
+#### msr_get
+#### msr_set
+#### msr_get_all
+#### msr_set_all
+#### fpu_get
+#### fpu_set
 #### fpu_get_all
 #### fpu_set_all
+#### xsave_get
+#### xsave_set
 #### xsave_get_all
 #### xsave_set_all
+#### lapic_get
+#### lapic_set
 #### lapic_get_all
 #### lapic_set_all
-#### lapic_get_reg
-#### lapic_set_reg
 #### lapic_add_vector
 #### lapic_next_vector_to_deliver
 #### lapic_eoi
-#### status_get_mp_state
-#### status_set_mp_state
+#### status_get
+#### status_set
+#### status_get_all
+#### status_set_all
 #### run
 
 ## IO Management
-Handles port IO. By default we will not trap on any ports for the root VM and trap on all ports for a guest VM. This code will also maintain a bitmap of all of the ports that is the same as the IO bitmaps. When a VMExit occurs, if a bit in this extra bitmap is set, we will return the IO using mv_vps_op_run. Otherwise, the VM will be killed.
+Handles port IO trapping. For the root VM, no ports are trapped (i.e., the IO bitmaps are all clear). For guest VM, all ports are trapped (i.e., the IO bitmaps are all set).
+
+Thanks to AMD, the huge pool is needed for the IO bitmaps as they must be physically contiguous. This means that the IO bitmaps must be a global resource as we don't have enough memory for IO bitmaps per VM. Since th root VM cannot be destroyed, when the root VM is created, the IO bitmaps are created, and they are only destroyed when the root VM is destroyed during unit testing.
+
+If userspace wants to handle IO, it can tell MicroV which ports it wants to handle. When a VMExit occurs for IO, if userspace is supposed to handle the IO, it will be returned to userspace via mv_vps_op_run. If userspace has not asked to handle IO that generates a trap, the VM will be killed. To handle this, the io_t has IO trap bitmaps. Although this has the same format as the IO bitmaps, it doesn't tell hardware which IO to general VMExits for, instead it tells MicroV which VMExit should be given to userspace. It is called a trap, because userspace is asking to "trap" on the ports it provides so that it can handle it. It is an implementation detail that MicroV happens to actually trap on everything using the hardware IO bitmaps.
 
 ### io_t
 The io_t is a VM resource.
 
 #### initialize
-Called when mv_vm_op_create_vm is called.
+**needed by**: N/A
+**called by**: vm_t::initialize
+**arguments**: gs, huge_pool
+**ret value**: bsl::errc_type
+
+If the VMID is the root VM, it will allocate the bitmaps for the root and the guest in global storage. For all other IDs, if the bitmaps are not allocated, this function will fail.
 
 #### release
-Called when mv_vm_op_destroy_vm is called, cleans up resources.
+**needed by**: N/A
+**called by**: vm_t::release
+**arguments**: gs, huge_pool
+**ret value**: void
+
+For all VMIDs, this function will reset the trap bitmaps. For the root VMID, it will release the bitmaps in global storage and set their values to null pointers.
 
 #### trap
-Called when mv_vm_op_io_trap is called. Implements this hypercall.
+**needed by**: mv_vm_op_io_trap
+**called by**: vm_t::mmio_trap
+**arguments**: port
+**ret value**: bsl::errc_type
+
+Given a port, this function will set the associated bit in the IO trap bitmaps. If a VMExit occurs for IO and the port that caused the trap has been enabled in the IO trap bitmaps, the IO is given to userspace through mv_vps_op_run, otherwise, the VM is killed.
 
 #### trappable
-Called when a VMExit occurs for IO. If the port is trappable, a return is made from mv_vps_op_run. Otherwise, the VM is killed.
+**needed by**: mv_vm_op_io_trap
+**called by**: vm_t::mmio_trappable
+**arguments**: port
+**ret value**: bool
+
+Returns true if the port was set by userspace to be trapped, false on error or otherwise.
 
 ## Memory Mapped IO Management
-The provides second level paging support. The code for this already exists, but it will need some tweaks. Specifically, we will need to convert map into an MDL, add unmap, add trappable regions, and add a way to query trappable regions. Since the epte and npte are not provided on exit, there is no way to determine if an address is trappable just from looking at the a software available bit in the entry. Plus, using that method would require shattering, which we will need, but not right now. Instead, trappable regions should just be a static array of regions that we can check when needed.
+Provides the VM with a second level of paging to convert GPAs to SPAs.
+
+Unless a GPA access is associated with an emulated device managed by MicroV (like an x1APIC), MicroV itself does not handle MMIO violations. The map and unmap functions can only be used by the root VM. This ensures that all source GPAs are SPAs. If guest VM to guest VM shared memory is required, a map_foreign and unmap_foreign can be added that would add a source VMID and MDL. Just note that forgein maps have issues with what happens when the source VM goes down before the destination VM. There are only two options. Either the destination VM has to be killed, or the source VM becomes a zombie and cannot be killed until the destination is killed. For these reasons, map and unmap require SPAs to keep things simple to start. Foreign maps will be needed for device domains, so this will be needed in the future. Just not right now.
+
+The map functions likely require the use of the root OS kernel. Specifically, userspace will have GVA regions of memory to map, but MicroV only talks GPAs. The OS kernel can be used to convert GVAs into GPAs and then call MicroV with the resulting GPAs.
+
+If a MMIO violation occurs, and it is not due to accesses to emulated devices provided by MicroV, the VM will be killed unless userspace (via the OS kernel) asks to trap on a specific memory range. NPT and EPT both provide software available bits in their page table entries. One of these bits will be used to identify if a page should be trapped to userspace. Due to the use of direct maps, walking the page tables is very fast. It is basically 4 static array lookups, and 4 additions (unlike previous versions of Bareflank where maps had to be created, cached, etc). For this reason, it is a lot faster to just to a page table walk each time a MMIO access occurs to identify if the MMIO violation should be given to userspace than to use some other storage method.
 
 ### mmio_t
 The mmio_t is a VM resource.
 
 #### initialize
-Called when mv_vm_op_create_vm is called.
+**needed by**: N/A
+**called by**: vm_t::initialize
+**arguments**: page_pool
+**ret value**: bsl::errc_type
+
+Creates the pml4t and gets it's physical address.
 
 #### release
-Called when mv_vm_op_destroy_vm is called, cleans up resources.
+**needed by**: N/A
+**called by**: vm_t::release
+**arguments**: page_pool
+**ret value**: void
+
+Releases all previously allocated memory back to the page pool.
 
 #### map
-Called when mv_vm_op_mmio_map is called. Implements this hypercall.
+**needed by**: mv_vm_op_mmio_map
+**called by**: vm_t::mmio_map
+**arguments**: tls, page_pool, mdl_t
+**ret value**: bsl::errc_type
+
+Maps the MDL into NPT/EPT. The page pool is needed for any new page tables that need to be allocated, and TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps.
 
 #### unmap
-Called when mv_vm_op_mmio_unmap is called. Implements this hypercall.
+**needed by**: mv_vm_op_mmio_unmap
+**called by**: vm_t::mmio_unmap
+**arguments**: tls, mdl_t
+**ret value**: bsl::errc_type
+
+Unmaps the MDL into NPT/EPT. TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps. Preivously allocated page tables are not released back the page pool. Release does this. Ideally this is not called at all, or very little. Otherwise a more robust implementation will be needed.
+
+TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
+
+#### remap
+**needed by**: mv_vm_op_mmio_remap
+**called by**: vm_t::mmio_remap
+**arguments**: tls, mdl_t
+**ret value**: bsl::errc_type
+
+Remaps the MDL in NPT/EPT. TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps. If any maps are missing in the existing NPT/EPT, this function fails. It is used to change the map properties of existing GPAs including SPAs and flags.
+
+The main goal of this API is to support the lockdown process. Before the first mv_vps_op_run command is issued, the VM should be locked down, preventing the root VM from being able to see guest VM memory. KVM does not have this, and so the shim will likely need to figure out when to call this. Either that, or we will need to add a small patch to userspace software.
+
+TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
 
 #### trap
-Called when mv_vm_op_mmio_trap is called. Implements this hypercall.
+**needed by**: mv_vm_op_mmio_trap
+**called by**: vm_t::mmio_trap
+**arguments**: tls, mdl_t
+**ret value**: bsl::errc_type
+
+This is similar to remap. The difference is, the mdl_t flags are ignored. Instead, this adds the trap flag to each entry. TLB flushing is not needed as the trap flag is not used by hardware. It is just a bookeeping flag. Even if we need to shatter large pages, TLB flushing is still not needed as the shatter is not changing anything about hardware's view of the maps. It is simply adding a flag, so any cached version of the large page is still valid, even if the actual page tables are shattered. Hardware still catch up eventually.
+
+Since we are still modifying the page tables, we still need to the TLS for a mutex lock.
 
 #### trappable
-Called when a VMExit occurs for MMIO. If the address is trappable, a return is made from mv_vps_op_run. Otherwise, the VM is killed.
+**needed by**: mv_vm_op_mmio_trappable
+**called by**: vm_t::mmio_trappable
+**arguments**: tls, GPA
+**ret value**: bool
+
+Returns true if the provided GPA is marked as trappable. Returns false if the GPA is not marked trappable, or if an error occurs.
 
 ## Interrupt Management
 
@@ -624,19 +636,62 @@ The PIT will also need to be created from scratch. The PIT will be a VM resource
 The irqchip_t is a VM resource.
 
 #### initialize
-Called when mv_vm_op_create_vm is called. This will initialize the IRQ chip so that it can be used.
+**needed by**: N/A
+**called by**: vm_t::initialize
+**arguments**: VMID
+**ret value**: bsl::errc_type
+
+Initializes the IRQ chip. The IRQ chip is required, so if userspace doesn't create it, we need to error on our first execution of mv_vps_op_run in the shim. MicroV itself does not have a hypercall for creating the IRQ chip, so this is a shim responsibility. Since callbacks are used in the kernel, we should replace the KVM_RUN callback with a version that does not do any of these checks once the first KVM_RUN IOCTL is executed to remove the need for the extra branches.
+
+If the VMID is the root VM, there is nothing to do for now. In phase 2 this might change when PCI pass-through is implemented, as we might have to implement an ioapic_t and read the state from this and use it to configure an IRQ chip that can control the actual IOAPIC in the root VM after the hypervisor has been started.
+
+If the VMID is a guest VM, the IRQ chip initializes the irqchip_state_t to it's default values including routing, line modes, etc.
 
 #### release
-Called when mv_vm_op_destroy_vm is called, cleans up resources.
+**needed by**: N/A
+**called by**: vm_t::release
+**arguments**: void
+**ret value**: void
+
+Cleans up resources.
+
+#### get
+**needed by**: mv_vm_op_irqchip_get
+**called by**: vm_t::irqchip_get
+**arguments**: irqchip_reg_t
+**ret value**: bsl::safe_uintmax
+
+Given a irqchip_reg_t, returns the value of the requested register by reading the interal irqchip_state_t.
+
+#### set
+**needed by**: mv_vm_op_irqchip_set
+**called by**: vm_t::irqchip_set
+**arguments**: irqchip_reg_t, bsl::safe_uintmax
+**ret value**: bsl::errc_type
+
+Given a irqchip_reg_t, and a bsl::safe_uintmax value, sets the value of the requested register by writing to the interal irqchip_state_t.
 
 #### get_all
-Called when mv_vm_op_irqchip_get_all is called, and returns the entire state of the IRQ chip using an irqchip_state_t.
+**needed by**: mv_vm_op_irqchip_get_all
+**called by**: vm_t::irqchip_get_all
+**arguments**: void
+**ret value**: const reference to irqchip_state_t
+
+Returns a const reference to the IRQ chip's internal irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the irqchip_state_t is a trivial type.
 
 #### set_all
-Called when mv_vm_op_irqchip_set_all is called, and sets the entire state of the IRQ chip using an irqchip_state_t.
+**needed by**: mv_vm_op_irqchip_set_all
+**called by**: vm_t::irqchip_set_all
+**arguments**: irqchip_reg_t, const reference to irqchip_state_t
+**ret value**: bsl::errc_type
+
+Replaces the IRQ chip's internal irqchip_state_t with a copy of the provided irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the irqchip_state_t is a trivial type.
 
 #### get_mode
-Called when mv_vm_op_irqchip_get_mode is called, and gets the line level for a specific IRQ in the IRQ chip.
+**needed by**: mv_vm_op_irqchip_get
+**called by**: vm_t::irqchip_get
+**arguments**: irqchip_reg_t
+**ret value**: bsl::safe_uintmax
 
 #### set_mode
 Called when mv_vm_op_irqchip_set_mode is called, and sets the line level for a specific IRQ in the IRQ chip.
@@ -775,10 +830,10 @@ Called when mv_vps_op_cpuid_get_all is called, and returns the entire state of t
 Called when mv_vps_op_cpuid_set_all is called, and sets the entire state of the emulated_cpuid_t using an cpuid_state_t. VPS specific fields are ignored and features can only be disabled, not enabled.
 
 #### get_leaf
-Called when mv_vps_op_cpuid_get_leaf is called, and returns the a specific leaf from the emulated_cpuid_t using an cpuid_leaf_state_t. Also used to implement the VMExit for CPUID.
+Called when mv_vps_op_cpuid_get is called, and returns the a specific leaf from the emulated_cpuid_t using an cpuid_leaf_state_t. Also used to implement the VMExit for CPUID.
 
 #### set_leaf
-Called when mv_vps_op_cpuid_set_leaf is called, and sets a specific leaf from the emulated_cpuid_t using an cpuid_leaf_state_t. VPS specific fields are ignored and features can only be disabled, not enabled.
+Called when mv_vps_op_cpuid_set is called, and sets a specific leaf from the emulated_cpuid_t using an cpuid_leaf_state_t. VPS specific fields are ignored and features can only be disabled, not enabled.
 
 ## MSR management
 
