@@ -508,39 +508,35 @@ Thanks to AMD, the huge pool is needed for the IO bitmaps as they must be physic
 If userspace wants to handle IO, it can tell MicroV which ports it wants to handle. When a VMExit occurs for IO, if userspace is supposed to handle the IO, it will be returned to userspace via mv_vps_op_run. If userspace has not asked to handle IO that generates a trap, the VM will be killed. To handle this, the io_t has IO trap bitmaps. Although this has the same format as the IO bitmaps, it doesn't tell hardware which IO to general VMExits for, instead it tells MicroV which VMExit should be given to userspace. It is called a trap, because userspace is asking to "trap" on the ports it provides so that it can handle it. It is an implementation detail that MicroV happens to actually trap on everything using the hardware IO bitmaps.
 
 ### io_t
-The io_t is a VM resource.
+The io_t is a VM resource. Responsible for trapping on IO reads/writes from the Guest VM and determining which traps should kill the VM or be sent to userspace for emulation.
 
 #### initialize
-**needed by**: N/A
-**called by**: vm_t::initialize
-**arguments**: gs, huge_pool
-**ret value**: bsl::errc_type
-
-If the VMID is the root VM, it will allocate the bitmaps for the root and the guest in global storage. For all other IDs, if the bitmaps are not allocated, this function will fail.
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::release <br>
+  ***arguments***: gs, huge_pool <br>
+  ***ret value***: void <br> <br>
+  If the VMID is the root VM, it will allocate the bitmaps for the root and the guest in global storage. For all other IDs, if the bitmaps are not allocated, this function will fail.
 
 #### release
-**needed by**: N/A
-**called by**: vm_t::release
-**arguments**: gs, huge_pool
-**ret value**: void
-
-For all VMIDs, this function will reset the trap bitmaps. For the root VMID, it will release the bitmaps in global storage and set their values to null pointers.
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::release <br>
+  ***arguments***: gs, huge_pool <br>
+  ***ret value***: void <br> <br>
+  For all VMIDs, this function will reset the trap bitmaps. For the root VMID, it will release the bitmaps in global storage and set their values to null pointers.
 
 #### trap
-**needed by**: mv_vm_op_io_trap
-**called by**: vm_t::mmio_trap
-**arguments**: port
-**ret value**: bsl::errc_type
-
-Given a port, this function will set the associated bit in the IO trap bitmaps. If a VMExit occurs for IO and the port that caused the trap has been enabled in the IO trap bitmaps, the IO is given to userspace through mv_vps_op_run, otherwise, the VM is killed.
+> ***needed by***: mv_vm_op_io_trap <br>
+  ***called by***: vm_t::mmio_trap <br>
+  ***arguments***: port <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Given a port, this function will set the associated bit in the IO trap bitmaps. If a VMExit occurs for IO and the port that caused the trap has been enabled in the IO trap bitmaps, the IO is given to userspace through mv_vps_op_run, otherwise, the VM is killed.
 
 #### trappable
-**needed by**: mv_vm_op_io_trap
-**called by**: vm_t::mmio_trappable
-**arguments**: port
-**ret value**: bool
-
-Returns true if the port was set by userspace to be trapped, false on error or otherwise.
+> ***needed by***: mv_vm_op_io_trap <br>
+  ***called by***: vm_t::mmio_trappable <br>
+  ***arguments***: port <br>
+  ***ret value***: bool <br> <br>
+  Returns true if the port was set by userspace to be trapped, false on error or otherwise.
 
 ## Memory Mapped IO Management
 Provides the VM with a second level of paging to convert GPAs to SPAs.
@@ -552,75 +548,206 @@ The map functions likely require the use of the root OS kernel. Specifically, us
 If a MMIO violation occurs, and it is not due to accesses to emulated devices provided by MicroV, the VM will be killed unless userspace (via the OS kernel) asks to trap on a specific memory range. NPT and EPT both provide software available bits in their page table entries. One of these bits will be used to identify if a page should be trapped to userspace. Due to the use of direct maps, walking the page tables is very fast. It is basically 4 static array lookups, and 4 additions (unlike previous versions of Bareflank where maps had to be created, cached, etc). For this reason, it is a lot faster to just to a page table walk each time a MMIO access occurs to identify if the MMIO violation should be given to userspace than to use some other storage method.
 
 ### mmio_t
-The mmio_t is a VM resource.
+The mmio_t is a VM resource. Responsible for trapping on MMIO reads/writes from the Guest VM and determining which traps should kill the VM or be sent to userspace for emulation.
 
 #### initialize
-**needed by**: N/A
-**called by**: vm_t::initialize
-**arguments**: page_pool
-**ret value**: bsl::errc_type
-
-Creates the pml4t and gets it's physical address.
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::initialize <br>
+  ***arguments***: page_pool <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Creates the pml4t and gets it's physical address.
 
 #### release
-**needed by**: N/A
-**called by**: vm_t::release
-**arguments**: page_pool
-**ret value**: void
-
-Releases all previously allocated memory back to the page pool.
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::release <br>
+  ***arguments***: page_pool <br>
+  ***ret value***: void <br> <br>
+  Releases all previously allocated memory back to the page pool.
 
 #### map
-**needed by**: mv_vm_op_mmio_map
-**called by**: vm_t::mmio_map
-**arguments**: tls, page_pool, mdl_t
-**ret value**: bsl::errc_type
-
-Maps the MDL into NPT/EPT. The page pool is needed for any new page tables that need to be allocated, and TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps.
+> ***needed by***: mv_vm_op_mmio_map <br>
+  ***called by***: vm_t::mmio_map <br>
+  ***arguments***: tls, page_pool, mv_mdl_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Maps the MDL into NPT/EPT. The page pool is needed for any new page tables that need to be allocated, and TLS is needed to mutex lock the function. The mv_mdl_t describes the GPA to SPA maps.
 
 #### unmap
-**needed by**: mv_vm_op_mmio_unmap
-**called by**: vm_t::mmio_unmap
-**arguments**: tls, mdl_t
-**ret value**: bsl::errc_type
-
-Unmaps the MDL into NPT/EPT. TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps. Preivously allocated page tables are not released back the page pool. Release does this. Ideally this is not called at all, or very little. Otherwise a more robust implementation will be needed.
-
-TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
+> ***needed by***: mv_vm_op_mmio_unmap <br>
+  ***called by***: vm_t::mmio_unmap <br>
+  ***arguments***: tls, mv_mdl_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Unmaps the MDL into NPT/EPT. TLS is needed to mutex lock the function. The mv_mdl_t describes the GPA to SPA maps. Preivously allocated page tables are not released back the page pool. Release does this. Ideally this is not called at all, or very little. Otherwise a more robust implementation will be needed. <br> <br>
+  TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
 
 #### remap
-**needed by**: mv_vm_op_mmio_remap
-**called by**: vm_t::mmio_remap
-**arguments**: tls, mdl_t
-**ret value**: bsl::errc_type
-
-Remaps the MDL in NPT/EPT. TLS is needed to mutex lock the function. The mdl_t describes the GPA to SPA maps. If any maps are missing in the existing NPT/EPT, this function fails. It is used to change the map properties of existing GPAs including SPAs and flags.
-
-The main goal of this API is to support the lockdown process. Before the first mv_vps_op_run command is issued, the VM should be locked down, preventing the root VM from being able to see guest VM memory. KVM does not have this, and so the shim will likely need to figure out when to call this. Either that, or we will need to add a small patch to userspace software.
-
-TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
+> ***needed by***: mv_vm_op_mmio_remap <br>
+  ***called by***: vm_t::mmio_remap <br>
+  ***arguments***: tls, mv_mdl_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Remaps the MDL in NPT/EPT. TLS is needed to mutex lock the function. The mv_mdl_t describes the GPA to SPA maps. If any maps are missing in the existing NPT/EPT, this function fails. It is used to change the map properties of existing GPAs including SPAs and flags. <br> <br>
+  The main goal of this API is to support the lockdown process. Before the first mv_vps_op_run command is issued, the VM should be locked down, preventing the root VM from being able to see guest VM memory. KVM does not have this, and so the shim will likely need to figure out when to call this. Either that, or we will need to add a small patch to userspace software. <br> <br>
+  TLB flushing is needed to ensure changes are seen on all PPs. For Phase 1, we should be able to use the remoet TLB instructions provided by Zen 3 on AMD. When Intel support is added, we will need to set up an IPI mechanism in the microkernel so that remote TLB flushes can be implemented. The TLB flush should only be done once all of the changes are in place.
 
 #### trap
-**needed by**: mv_vm_op_mmio_trap
-**called by**: vm_t::mmio_trap
-**arguments**: tls, mdl_t
-**ret value**: bsl::errc_type
-
-This is similar to remap. The difference is, the mdl_t flags are ignored. Instead, this adds the trap flag to each entry. TLB flushing is not needed as the trap flag is not used by hardware. It is just a bookeeping flag. Even if we need to shatter large pages, TLB flushing is still not needed as the shatter is not changing anything about hardware's view of the maps. It is simply adding a flag, so any cached version of the large page is still valid, even if the actual page tables are shattered. Hardware still catch up eventually.
-
-Since we are still modifying the page tables, we still need to the TLS for a mutex lock.
+> ***needed by***: mv_vm_op_mmio_trap <br>
+  ***called by***: vm_t::mmio_trap <br>
+  ***arguments***: tls, mv_mdl_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  This is similar to remap. The difference is, the mv_mdl_t flags are ignored. Instead, this adds the trap flag to each entry. TLB flushing is not needed as the trap flag is not used by hardware. It is just a bookeeping flag. Even if we need to shatter large pages, TLB flushing is still not needed as the shatter is not changing anything about hardware's view of the maps. It is simply adding a flag, so any cached version of the large page is still valid, even if the actual page tables are shattered. Hardware still catch up eventually. <br> <br>
+  Since we are still modifying the page tables, we still need to the TLS for a mutex lock.
 
 #### trappable
-**needed by**: mv_vm_op_mmio_trappable
-**called by**: vm_t::mmio_trappable
-**arguments**: tls, GPA
-**ret value**: bool
-
-Returns true if the provided GPA is marked as trappable. Returns false if the GPA is not marked trappable, or if an error occurs.
+> ***needed by***: mv_vm_op_mmio_trappable <br>
+  ***called by***: vm_t::mmio_trappable <br>
+  ***arguments***: tls, GPA <br>
+  ***ret value***: bool <br> <br>
+  Returns true if the provided GPA is marked as trappable. Returns false if the GPA is not marked trappable, or if an error occurs.
 
 ## Interrupt Management
 
-We will need to create an IRQ chip. This really refers to an IOAPIC. To start, this will actually be really simple as the IOAPIC can largely be ignored when PCI pass-through is not used (which is the case for Phase 1). In phase 2, this could get more interesting.
+[APIC](https://i.ibb.co/nRzTx2H/Screenshot-2021-07-21-113023.png)
+
+KVM's APIs for interrupt management are all over the place. There are really four ways for userspace to inject an interrupt into a guest VM (excluding things like NMIs and SMIs):
+- KVM_INTERRUPT
+- KVM_IRQ_LINE
+- KVM_SIGNAL_MSI
+- KVM_IRQFD
+
+Before we describ what these are we need to define some things:
+- PIC: This is the original interrupt controller. All CPUs that we care about have 2 of them. Each PIC has a total of 8 IRQ pins (for a grand total of 15 because one of the pins is used to cascade to the other PIC). We call one of the PICs the master and the other the slave. To interrupt the CPU, you would raise an IRQ (i.e., apply a voltage), and the CPU would call the IVT (real mode) or IDT (protected mode) "vector" associated with the IRQ. So for example, raising IRQ 7 would call IVT/IDT vector 7. Since IDT vectors 0-31 are actually exceptions, the PIC can be reprogrammed with an offset. Common practice is to program this offset to 0x20, meaning raising IRQ 0 would cause the CPU to execute IDT vector 32. PIC supports both level triggered and edge triggered interrupts. Level triggered interrupts are when you raise the IRQ and then lower the IRQ once you see an EOI from the CPU. An edge triggered interrupt is when you raise and then immediately lower the IRQ.
+- APIC: Also called the LAPIC, this is a newer version of the PIC. It has 256 IRQs to match the 256 vectors in the IDT. Each processor that we care about has one. The LAPIC also handles timers, but that will be talked about in a different section. To interrupt the CPU, you raise an IRQ on the LAPIC and the CPU will call the IDT vector associated with the IRQ. Since IDT vectors 0-31 are actually exceptions, LAPIC IRQs 0-31 are often times not used.
+- IOAPIC: In multiprocessor systems, you have more than one LAPIC. So which LAPIC do you interrupt? This is what the IOAPIC does. It has 24 IRQs that a device can raise. The IOAPIC then has routing tables for each IRQ that tell the IOAPIC which LAPIC to send the IRQ to, and what IRQ to send. So for example, you can program the IOAPIC to send IRQ 0 to LAPIC 1 with an LAPIC IRQ of 42.
+- MSI: The IOAPIC only supports 24 IRQs, but the LAPIC supports 256 IRQs. Even if the IOAPIC had 256 IRQs to match, modern systems are even reaching this limit. Instead of a PCI device raising an IRQ, it sends a "packet" over the PCI bus that states what LAPIC to target and which LAPIC IRQ to raise. All MSIs are edge triggered (thankfully). This means that MSIs bypass the IOAPIC (although with an IOMMU it is not that simple). MSIs allow for thousands of IRQs (for CPUs with more than 256), and since they can target any LAPIC, the OS can configure one PCI device to interrupt CPU 0 with IRQ 42 and another PCI to interrupt CPU 1 with the same IRQ and they are never shared providing a lot of flexibility.
+- GSI: Standard for Global System Interrupt and defined by ACPI. Within KVM, a GSI is just a "number" that it sends to KVM using one of many IOCTLs. Which IOCTL userspace uses, and how KVM is configured will determine what it's meaning actually is. Also, it appears that userspace will use pretty large GSI numbers, often times starting with 4096 so they do not seem to correlate with IVT/IDT vectors at all.
+
+KVM_INTERRUPT allows you to directly queue an interrupt vector into a VCPU. From a MicroV point of view, each VPS has a VMCB that allows you to inject an interrupt vector into the guest. To support KVM_INTERRUPT, each VPS would put a queue in front of this VMCB field. Each time KVM_INTERRUPT is called, an interrupt vector is added to the queue. Whenever possible, if the queue has entries, an interrupt vector is popped from the queue and injected into the guest through the VMCB. The documenation sadly uses the term "IRQ" in the inputs to the IOCTL. This is not an "IRQ". No physical pin is raised in a PIC, LAPIC or IOAPIC. This IOCTL completely bypasses all of this hardware and instead directly communicates with interrupt injection with KVM's VCPU (in our case, this part of the VCPU is the VPS). This was used when QEMU was emulating the PIC, LAPIC and IOAPIC. Basically, an emulated or PV device would raise an IRQ or send an MSI and QEMU would use it's internal emulation of the PIC, LAPIC and IOAPIC to determine what VCPU needs to be interrupted and what vector in the IVT or IDT to call. Once it did that, it would use KVM_INTERRUPT to inject the interrupt.
+
+Eventually, KVM realized that going back and forth between QEMU and the kernel and then the guest VM for every interrupt was slow. To address this, KVM moved the emulated PIC, LAPIC and IOAPIC to the KVM driver, meaning emulation of these devices would be done in the Linux Kernel (which is a good thing, there really aren't many isolation related issues with this). This is where the IRQCHIP in the KVM API comes into play. The IRQCHIP adds emualtion for a master and slave PIC, an IOAPIC and an LAPIC for each VCPU.
+
+KVM_IRQ_LINE states that it sets the level of a GSI in the IRQCHIP and that edge triggered interrupts require two calls, one to raise the GSI and one to lower the GSI. Again, a GSI is just a number that userspace uses. So, the question is, when userspace calls KVM_IRQ_LINE with some random GSI number, which emulated device does the IRQ go to, and what IRQ pin does it raise/lower. This "routing" is done using KVM_SET_GSI_ROUTING.
+
+KVM_SET_GSI_ROUTING provides a mechanism similar to the IOAPIC. In reality, it is similar to an IOMMU (at least the routing portion of it). The tables that this IOCTL provides determines the meaning of a GSI. When userspace raises a GSI, these routing tables determine if the GSI is an IRQ or an MSI. If it is an MSI, an MSI packet is constructed using information in the table and sent on it's way. If the GSI is an IRQ, the routing table determines if the PIC, IOAPIC or both should be used, and which IRQ pin to raise.
+
+If the PIC gets the IRQ, the queston is, how does it get to the CPU. Prior to the addition of the LAPIC and IOAPIC, the PIC delivered the interrupt directly to the CPU which would call the appropriate IVT handler. With the addition of the LAPIC and IOAPIC, Intel's MP spec states that there are three options:
+- PCI mode: In this mode, when the ICMR is set to 0, the BSP's LAPIC and IOAPIC are bypassed and all IRQs seen by the PIC are delivered directly to the BSP. This mode is rarely supported any more.
+- Virtual Wire Mode: In this mode, the PIC is delivered directly to the BSP's LAPIC through the LINT0IN pin. Any IRQ raised on the PIC passes through the BSP's LAPIC and is given directly to the BSP. Another way to configure Virtual Wire Mode is to have the PIC pass through the IOAPIC and then to the BSP's LAPIC. Either way, it is a direct pass-through. In this mode, the BSP's LAPIC needs to have LINT0 set to ExtINT. Only one LAPIC can have ExtINT at any given time.
+- Symmetric IO Mode: This is the same as Virtual Wire Mode, but the BSP's LINT0 is not configured with ExtINT. In this mode, all PIC interrupts are routed through the IOAPIC. IRQs 0-15 go through the IOAPIC's 0-15 IRQs. IRQ's 16-23 come directly from external devices. External devices can also bypass the PICs and use IRQs 0-15 on the IOAPIC directly if desired.
+
+KVM supports both Virtual Wire Mode and Symmetric IO Mode. Pretty much nobody supports PIC Mode. Not even most real hardware. See the following for how QEMU sets up the routing tables:
+https://github.com/qemu/qemu/blob/33ba8b0adc91482dd4247a0773cfe7def011933f/hw/i386/kvm/ioapic.c
+
+As can be seen, IRQs 0-15 are given to both the master/slave PICs and the IOAPIC. Which one is used depends on what the emulated/PV device is hooked up to using the GSI routing tables. When userspace attempts to inject an interrupt, it has to pick a GSI to use. The GSI routing tables will determine if the destintation is the master/slave PIC or the IOAPIC. It will also tell you what IRQ on these devices to raise. Based on everything above, we have the following scenarios:
+- Deliver IRQ to PIC (with ExtINT): GSI->PIC IRQ->CPU IRQ
+- Deliver IRQ to PIC (without ExtINT): Drop
+- Deliver IRQ to IOAPIC: GSI->IOAPIC IRQ->LAPIC IRQ->CPU IRQ
+
+KVM_SIGNAL_MSI is way more staright forward. This does NOT use GSIs. It uses MSIs. Userspace fills out an MSI packet. KVM will read this packet and determine which LAPIC to use and which IRQ on that LAPIC to raise. All MSI packets are edge triggered.
+
+Up until this point, userspace can inject an interrupt directly using KVM_INTERRUPT, KVM_IRQ_LINE which injects a GSI or MSI and KVM_SIGNAL_MSI to directly inject an MSI.
+
+The problem is, a GSI can be any number. Userspace defines the GSIs and defines the GSI routining tables, which means a GSI is really just an index that userspace creates into a table that userspace also creates, and the entry in that table defines how to inject an interrupt into the guest. Since a GSI can be any number, a static array is not really possible, so performance is an issue. Each GSI has to loop through the table to find the routing information.
+
+KVM_IRQFD is an attempt to address this issue. This IOCTL allows KVM to provide userspace with an FD that is associated with a specific GSI. KVM internally will determine which entry in the GSI table the FD should use. This allows userspace to write to an FD to trigger an interrupt. KVM internally can directly retrieve the routing information without the need for searching.
+
+To implement support for all of this, MicroV will only provide emulated devices and interfaces. Specifically, MicroV will have the following objects:
+- emulated_pic_t
+- emulated_ioapic_t
+- lapic_t
+- emulated_lapic_t
+
+All of the GSI stuff including KVM_IRQ_LINE, KVM_IRQFD and KVM_SET_GSI_ROUTING will be handled by the shim. There is no reason to overcomplicate MicroV's interface with these details. What this means is that MicroV will provide interfaces for working with the master/slave PICs, the IOAPIC, the LAPICs and directly with the VPS bypassing all emulated hardware. Using this structure greatly simplifies MicroV's interfaces and MicroV simply needs to provide emulated versions of these hardware devices and interfaces for working with them, giving userspace and the shim complete control on what it wants to do. For example, when the shim sees KVM_SIGNAL_MSI, it will queue an interrupt directly the LAPIC described in the MSI packet provided by userspace. If the shim sees KVM_IRQ_LINE, it will use it's own internal GSI tables set by KVM_SET_GSI_ROUTING to determine if it needs to queue an interrupt with a PIC or the IOAPIC. If userspace is not using this emulated hardware, it can directly inject the interrupt with the VPS. This also scales well with other archiectures as MicroV's ARM implemenation can simply emulate the GIC, provide the interface and the shim and userspace can sort out how to convert KVM interfaces into GIC commands.
+
+From an internal point of view, each VPS will have a queue in front of the VMCB used to inject interrupts into the guest. One hypercall will simply add to this queue. The PIC and the LAPIC can also add to this queue. If the queue is empty, it will ask the PIC and LAPIC if there are any interrupts to inject. If there are, it will add an interrupt to the queue and service it on the next interrupt window. The PIC and LAPIC will continue to advertise the same interrupt for injection until they see an EOI. This way, if no EOI occurs and we get another interrupt window, we reinject the same interrupt just as hardware would. If the interrupt is edge triggered, the EOI clears the PIC and LAPIC. Any additional interrupts in the PIC and LAPIC queues can be serviced from that point as needed. If the interrupt is level-triggered, the EOI will be returned through mv_vps_op_run. This is because userspace needs to handle the EOI just as hardware would. The PIC and LAPIC, even though they have seen an EOI need to continue to hold the interrupt in their ISR bits until the IRQ at the PIC or LAPIC has been lowered. Once that occurs, the PIC and LAPIC would release the ISR and move on.
+
+From a routing point of view, any IRQ that is sent to a PIC is simply inserted into the PIC using it's normal rules if the LAPIC's LINT0 is configured as ExtINT, otherwise the IRQ is dropped (and in this case I would leave the PIC state as unmodified). The VPS will be notified to trap on the next interrupt window so that the interrupt can be handled. If the IRQ is sent to the IOAPIC, the IOAPIC's routing tables will be used to determine which LAPIC to deliver the IRQ to and then the LAPIC does basically the same thing as the PIC. What this means is that the IOAPIC is just used for routing. EOIs that would normally be given to the IOAPIC are just directly given back to userspace. In the case of all of these devices, MicroV has to emulate guest read/write accesses to these resources, so any changes the guest makes need to be reflected in how MicroV handles their operation.
+
+### emulated_pic_t
+The emulated_pic_t is a VM resource. The emulated_pic_t is responsible for emulating both the master and slave PIC used by a VM. MicroV always creates emulated PICs. It is up to root OS software to determine if it is needed and how to use it. By default, all port accesses to the PICs will be sent to the emulated PICs. If userspace wants to emulate the PIC instead, it needs execute mv_vm_op_io_trap for the PIC ports telling MicroV to forward these ports to userspace using mv_vps_op_run. If software doesn't do this already, it is up to the shim to do this for userspace software.
+
+Internally, the emulated PIC maintains a mv_pic_state_t cache. This represents the internal implemention of a PIC. This state can be modified from two different locations. MicroV itself can modify the state when port IO is performed by the guest VM. Software in the root OS can also modify the state using the MircoV specification. This allows root OS software to configure the initial state of the PIC and then guest VM software to modify the PIC as it sees fit during execution. Finally, this state is used to queue interrupts by the guest BSP.
+
+It should also be noted that the PIC does not advertise most of it's internal state. For this reason, we implement the emulated_pic_t as if it were an emulated_lapic_t with a different interface. This keeps the logic similar between the two PICs.
+
+#### initialize
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::initialize <br>
+  ***arguments***: master/slave <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Stores whether or not the emulated_pic_t is the master or slave.
+
+#### release
+> ***needed by***: N/A <br>
+  ***called by***: unit tests only <br>
+  ***arguments***: void <br>
+  ***ret value***: void <br> <br>
+  Cleans up resources.
+
+#### get
+> ***needed by***: mv_vm_op_pic_mst_get, mv_vm_op_pic_slv_get <br>
+  ***called by***: vm_t::pic_mst_get, vm_t::pic_slv_get <br>
+  ***arguments***: mv_pic_reg_t <br>
+  ***ret value***: bsl::safe_uint8 <br> <br>
+  If the command register is requested, the current command in the PIC is returned. If the data register is requested, the current value of the command register is used to determine what part of the pic_t's interal mv_pic_state_t cache to read from.
+
+#### set
+> ***needed by***: mv_vm_op_pic_mst_set, mv_vm_op_pic_slv_set <br>
+  ***called by***: vm_t::pic_mst_set, vm_t::pic_slv_set <br>
+  ***arguments***: mv_pic_reg_t, bsl::safe_uint8 <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  If the command register is requested, the current command in the PIC is set. If the data register is requested, the current value of the command register is used to determine what part of the pic_t's interal mv_pic_state_t cache to write to.
+
+#### get_all
+> ***needed by***: mv_vm_op_pic_mst_get_all, mv_vm_op_pic_slv_get_all <br>
+  ***called by***: vm_t::pic_mst_get_all, vm_t::pic_slv_get_all <br>
+  ***arguments***: void <br>
+  ***ret value***: const ref to mv_pic_state_t <br> <br>
+  Returns a const reference to the pic_t's internal mv_pic_state_t cache.
+
+#### set_all
+> ***needed by***: mv_vm_op_pic_mst_set_all, mv_vm_op_pic_slv_set_all <br>
+  ***called by***: vm_t::pic_mst_set_all, vm_t::pic_slv_set_all <br>
+  ***arguments***: const ref to mv_pic_state_t <br>
+  ***ret value***: void <br> <br>
+  Overwrites the contents of the pic_t's internal mv_pic_state_t cache with the contents of the provided mv_pic_state_t.
+
+#### set_irq
+> ***needed by***: mv_vm_op_pic_mst_set_irw, mv_vm_op_pic_slv_set_irw <br>
+  ***called by***: vm_t::pic_mst_set_irw, vm_t::pic_slv_set_irw <br>
+  ***arguments***: mv_irq_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Sets the IRR in the emulated_pic_t and returns success. If the IRR is already set, this function returns busy. All other cases result in this function returning an unknown failure. If the IRQ is level-triggered, the TMR is set, otherwise the TMR is cleared.
+
+#### rst_irq
+> ***needed by***: mv_vm_op_pic_mst_rst_irq, mv_vm_op_pic_slv_rst_irq <br>
+  ***called by***: vm_t::pic_mst_rst_irq, vm_t::pic_slv_rst_irq <br>
+  ***arguments***: mv_irq_t <br>
+  ***ret value***: bsl::errc_type <br> <br>
+  Resets (i.e., clears) the IRR in the emulated_pic_t and returns success. If the IRR is was not set, or the TMR is cleared, or any other failure occures, this function returns an unknown failure. Resetting an IRR only makes sense for level-triggered IRQs. This is used by the device to signal that it is aware that software has accepted the IRQ and is processing it.
+
+#### pop
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::pic_mst_top, vm_t::pic_slv_top <br>
+  ***arguments***: void <br>
+  ***ret value***: mv_irq_t <br> <br>
+  If the emulated_pic_t has an IRR that is set, this function returns the IRR with the highest priority and sets the ISR. If the TMR is cleared, this function will also clear the IRR. If the TMR is set (meaning the IRQ is level-triggered), the IRR is left set. The only way to clear the IRR is by executing rst_irq, which comes from userspace software (as the device needs to tell us when it has lowered the line on the level-triggered IRQ). If no IRR bits are set, this function returns an invalid mv_irq_t. If an IRR bit is set, but an ISR bit of higher priority is set, this function returns an invalid mv_irq_t. <br>
+  Software is supposed to execute it's ISR, ack to the device that the ISR is running (level-triggered only) and then send an EOI and then reenable interrupts. Software can also reenable interrupts without sending the EOI. When this happens, if a higher priority interrupt comes in, the emulated_pic_t needs to deliver the interrupt. This allows for nested interrupts. Once the higher priority interrupt is done, the interrupted interrupt is allowed to complete. To support this, MicroV needs to trap on the interrup window, writes to EOI and interrupts. In all cases, MicroV needs to check to see if an interrupt is pending. If it is, it pops the interrupt and injects the interrupt.
+
+#### pending
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::pic_mst_pending, vm_t::pic_slv_pending <br>
+  ***arguments***: void <br>
+  ***ret value***: bool <br> <br>
+  If an IRR bit is set, and there are no ISR bits with higher priority set, this function returns true. Otherwise this function is returns false. If this function returns false, it does not mean that none of the IRR bits are set. It just means that there are no IRR bits set that can be serviced. Once an EOI is received, MicroV needs to check this again, as an IRR that was previously set but blocked because of masking or priority may now be visilbe.
+
+#### eoi
+> ***needed by***: N/A <br>
+  ***called by***: vm_t::pic_mst_eoi, vm_t::pic_slv_eoi <br>
+  ***arguments***: void <br>
+  ***ret value***: mv_irq_t <br> <br>
+  Finds the highest priority ISR bit, clears it and returns the mv_irq_t that it cleared. If the mv_irq_t is level-triggered the mv_irq_t should be sent to the emulated_ioapic_t::eoi() to ensure the Remote IRR is cleared as well. If the mv_irq_t is edge-triggered, nothing else needs to be done. If an error occurs, or there is no ISR to clear, an invalid mv_irq_t is returned.
+
+
+
 
 We will need two LAPICs. A real one (lapic_t) and an emulated one (emulated_lapic_t).
 
@@ -636,62 +763,62 @@ The PIT will also need to be created from scratch. The PIT will be a VM resource
 The irqchip_t is a VM resource.
 
 #### initialize
-**needed by**: N/A
-**called by**: vm_t::initialize
-**arguments**: VMID
-**ret value**: bsl::errc_type
+***needed by***: N/A
+***called by***: vm_t::initialize
+***arguments***: VMID
+***ret value***: bsl::errc_type
 
 Initializes the IRQ chip. The IRQ chip is required, so if userspace doesn't create it, we need to error on our first execution of mv_vps_op_run in the shim. MicroV itself does not have a hypercall for creating the IRQ chip, so this is a shim responsibility. Since callbacks are used in the kernel, we should replace the KVM_RUN callback with a version that does not do any of these checks once the first KVM_RUN IOCTL is executed to remove the need for the extra branches.
 
 If the VMID is the root VM, there is nothing to do for now. In phase 2 this might change when PCI pass-through is implemented, as we might have to implement an ioapic_t and read the state from this and use it to configure an IRQ chip that can control the actual IOAPIC in the root VM after the hypervisor has been started.
 
-If the VMID is a guest VM, the IRQ chip initializes the irqchip_state_t to it's default values including routing, line modes, etc.
+If the VMID is a guest VM, the IRQ chip initializes the mv_irqchip_state_t to it's default values including routing, line modes, etc.
 
 #### release
-**needed by**: N/A
-**called by**: vm_t::release
-**arguments**: void
-**ret value**: void
+***needed by***: N/A
+***called by***: vm_t::release
+***arguments***: void
+***ret value***: void
 
 Cleans up resources.
 
 #### get
-**needed by**: mv_vm_op_irqchip_get
-**called by**: vm_t::irqchip_get
-**arguments**: irqchip_reg_t
-**ret value**: bsl::safe_uintmax
+***needed by***: mv_vm_op_irqchip_get
+***called by***: vm_t::irqchip_get
+***arguments***: irqchip_reg_t
+***ret value***: bsl::safe_uintmax
 
-Given a irqchip_reg_t, returns the value of the requested register by reading the interal irqchip_state_t.
+Given a irqchip_reg_t, returns the value of the requested register by reading the interal mv_irqchip_state_t.
 
 #### set
-**needed by**: mv_vm_op_irqchip_set
-**called by**: vm_t::irqchip_set
-**arguments**: irqchip_reg_t, bsl::safe_uintmax
-**ret value**: bsl::errc_type
+***needed by***: mv_vm_op_irqchip_set
+***called by***: vm_t::irqchip_set
+***arguments***: irqchip_reg_t, bsl::safe_uintmax
+***ret value***: bsl::errc_type
 
-Given a irqchip_reg_t, and a bsl::safe_uintmax value, sets the value of the requested register by writing to the interal irqchip_state_t.
+Given a irqchip_reg_t, and a bsl::safe_uintmax value, sets the value of the requested register by writing to the interal mv_irqchip_state_t.
 
 #### get_all
-**needed by**: mv_vm_op_irqchip_get_all
-**called by**: vm_t::irqchip_get_all
-**arguments**: void
-**ret value**: const reference to irqchip_state_t
+***needed by***: mv_vm_op_irqchip_get_all
+***called by***: vm_t::irqchip_get_all
+***arguments***: void
+***ret value***: const reference to mv_irqchip_state_t
 
-Returns a const reference to the IRQ chip's internal irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the irqchip_state_t is a trivial type.
+Returns a const reference to the IRQ chip's internal mv_irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the mv_irqchip_state_t is a trivial type.
 
 #### set_all
-**needed by**: mv_vm_op_irqchip_set_all
-**called by**: vm_t::irqchip_set_all
-**arguments**: irqchip_reg_t, const reference to irqchip_state_t
-**ret value**: bsl::errc_type
+***needed by***: mv_vm_op_irqchip_set_all
+***called by***: vm_t::irqchip_set_all
+***arguments***: irqchip_reg_t, const reference to mv_irqchip_state_t
+***ret value***: bsl::errc_type
 
-Replaces the IRQ chip's internal irqchip_state_t with a copy of the provided irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the irqchip_state_t is a trivial type.
+Replaces the IRQ chip's internal mv_irqchip_state_t with a copy of the provided mv_irqchip_state_t. Although this creats a train wreck, it is required by the KVM APIs. To reduce the impact on unit testing, the mv_irqchip_state_t is a trivial type.
 
 #### get_mode
-**needed by**: mv_vm_op_irqchip_get
-**called by**: vm_t::irqchip_get
-**arguments**: irqchip_reg_t
-**ret value**: bsl::safe_uintmax
+***needed by***: mv_vm_op_irqchip_get
+***called by***: vm_t::irqchip_get
+***arguments***: irqchip_reg_t
+***ret value***: bsl::safe_uintmax
 
 #### set_mode
 Called when mv_vm_op_irqchip_set_mode is called, and sets the line level for a specific IRQ in the IRQ chip.
@@ -715,10 +842,10 @@ Called when MicroV is initialized. Gets the actual location of the LAPIC. Tracks
 Only used for unit testing.
 
 #### get_reg
-Given an lapic_reg_t, returns the value of an APIC register (only applies to readable registers). This reads the actual hardware.
+Given an lamv_pic_reg_t, returns the value of an APIC register (only applies to readable registers). This reads the actual hardware.
 
 #### set_reg
-Given an lapic_reg_t, set the value of an APIC register (only applies to writeable registers). This writes the actual hardware.
+Given an lamv_pic_reg_t, set the value of an APIC register (only applies to writeable registers). This writes the actual hardware.
 
 #### add_timer
 Given a lapic_timer_t, adds a timer to the lapic_t.
@@ -742,16 +869,16 @@ Called when mv_vps_op_create_vps is called. This will initialize the LAPIC so th
 Called when mv_vps_op_destroy_vps is called, cleans up resources.
 
 #### get_all
-Called when mv_vps_op_lapic_get_all is called, and returns the entire state of the LAPIC using an lapic_state_t.
+Called when mv_vps_op_lapic_get_all is called, and returns the entire state of the LAPIC using an lamv_pic_state_t.
 
 #### set_all
-Called when mv_vps_op_lapic_set_all is called, and sets the entire state of the LAPIC using an lapic_state_t.
+Called when mv_vps_op_lapic_set_all is called, and sets the entire state of the LAPIC using an lamv_pic_state_t.
 
 #### get_reg
-Given an lapic_reg_t, returns the value of an APIC register (only applies to readable registers).
+Given an lamv_pic_reg_t, returns the value of an APIC register (only applies to readable registers).
 
 #### set_reg
-Given an lapic_reg_t, set the value of an APIC register (only applies to writeable registers).
+Given an lamv_pic_reg_t, set the value of an APIC register (only applies to writeable registers).
 
 #### add_vector
 Given an interrupt vector number, will add the interrupt vector to the emulated LAPIC.
@@ -778,10 +905,10 @@ Called when mv_vps_op_lapic_get_all is called, and returns the entire state of t
 Called when mv_vps_op_lapic_set_all is called, and returns the entire state of the LAPIC using an pit_state_t.
 
 #### get_reg
-Given an lapic_reg_t, returns the value of an APIC register (only applies to readable registers).
+Given an lamv_pic_reg_t, returns the value of an APIC register (only applies to readable registers).
 
 #### set_reg
-Given an lapic_reg_t, set the value of an APIC register (only applies to writeable registers).
+Given an lamv_pic_reg_t, set the value of an APIC register (only applies to writeable registers).
 
 #### add_vector
 Called by multiple hypercalls, and adds a vector to the LAPIC using an lapic_vector_t. In some cases, the hypercall might provide an irq_t, which can be converted into an lapic_vector_t using the irqchip_t.
