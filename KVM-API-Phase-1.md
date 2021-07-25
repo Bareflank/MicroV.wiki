@@ -36,6 +36,7 @@ KVM_INTERRUPT                     | Required | Medium     | Medium | Not Started
 KVM_GET_MSRS                      | Required | Easy       | Small  |
 KVM_SET_MSRS                      | Required | Easy       | Small  | Not Started
 KVM_SET_CPUID                     | Required | Easy       | Small  | Not Started
+KVM_GET_CPUID2                    | Required | Easy       | Small  | Not Started
 KVM_SET_CPUID2                    | Required | Easy       | Small  | Not Started
 KVM_SET_SIGNAL_MASK               | No       | N/A        | N/A    | N/A
 KVM_GET_FPU                       | Required | Easy       | Small  | Not Started
@@ -95,7 +96,8 @@ KVM_MEMORY_ENCRYPT_UNREG_REGION   | No       | N/A        | N/A    | N/A
 KVM_HYPERV_EVENTFD                | No       | N/A        | N/A    | N/A
 KVM_GET_NESTED_STATE              | No       | N/A        | N/A    | N/A
 KVM_SET_NESTED_STATE              | No       | N/A        | N/A    | N/A
-KVM_(UN)REGISTER_COALESCED_MMIO   | No       | N/A        | N/A    | N/A
+KVM_REGISTER_COALESCED_MMIO       | No       | N/A        | N/A    | N/A
+KVM_UNREGISTER_COALESCED_MMIO     | No       | N/A        | N/A    | N/A
 KVM_CLEAR_DIRTY_LOG               | No       | N/A        | N/A    | N/A
 KVM_GET_SUPPORTED_HV_CPUID        | No       | N/A        | N/A    | N/A
 KVM_SET_PMU_EVENT_FILTER          | No       | N/A        | N/A    | N/A
