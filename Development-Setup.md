@@ -34,7 +34,11 @@ Bareflank maintains it's own custom version of LLVM for two reasons. First, we h
 To start, run the following:
 ```
 cd $HOME/working
+
 git clone https://github.com/bareflank/llvm-project
+cd $HOME/working/llvm-project
+git checkout -b bsl-tidy
+
 mkdir $HOME/working/llvm-project-build
 cd $HOME/working/llvm-project-build
 ```
