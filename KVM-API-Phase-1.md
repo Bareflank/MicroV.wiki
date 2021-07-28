@@ -49,36 +49,36 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - mv_vps_op_run
 - mv_vps_op_gva_to_gpa
 
-**SHIM_INIT:**
+**SHIM_INIT:** <br>
 This will call mv_id_op_version and make sure the version is correct. If it is, it will call mv_handle_op_open_handle to get a handle. It will then, on each PP, call mv_pp_op_set_shared_page_gpa to set the GPA of the PP's shared page. This shared page will be used to pass non-register based arguments between MicroV and the shim. For example, mv_vps_op_run takes a structure, as there is more data than can git in the registers alone. The shared page is used for all of this. 
 
-**SHIM_FINI:**
+**SHIM_FINI:** <br>
 Calls mv_handle_op_close_handle
 
-**KVM_CREATE_VM:**
+**KVM_CREATE_VM:** <br>
 Calls mv_vm_op_create_vm. This will return a VMID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VMID associated with the FD for MicroV hypercalls. 
 
-**KVM_CREATE_VCPU:**
+**KVM_CREATE_VCPU:** <br>
 Calls mv_vp_op_create_vp and mv_vps_op_create_vps. MicroV has a VP and a VPS. Most of the time, you will just work with the VPS. For this first step, think of them as the same thing. These will return a VPID and a VPSID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VPID or VPSID associated with the FD for MicroV hypercalls. 
 
-**KVM_SET_USER_MEMORY_REGION:**
+**KVM_SET_USER_MEMORY_REGION:** <br>
 Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_to_phys from the Linux kernel. DO NOT USE mv_vps_op_gva_to_gpa. That hypercall is only needed for integration testing. It should not be used by the shim unless we have to implement KVM_TRANSLATE in the future. This IOCTL might also have to break this one call into multiple hypercalls if it cannot be fit into a single hypercall. Also, this hypercall might perform a continuation as it is slow, so the IOCTL might have to handle this. 
 
-**KVM_GET_VCPU_MMAP_SIZE:**
+**KVM_GET_VCPU_MMAP_SIZE:** <br>
 Returns the size of the KVM_RUN struct. No hypercalls are needed for this. 
 
-**KVM_GET_REGS:**
+**KVM_GET_REGS:** <br>
 Calls mv_vps_op_reg_get_general
 
-**KVM_SET_REGS:**
+**KVM_SET_REGS:** <br>
 Calls mv_vps_op_reg_set_general
 
-**KVM_SGET_REGS:**
+**KVM_SGET_REGS:** <br>
 Calls mv_vps_op_reg_get_system
 
-**KVM_SSET_REGS:**
+**KVM_SSET_REGS:** <br>
 Calls mv_vps_op_reg_set_system
 
-**KVM_RUN:**
+**KVM_RUN:** <br>
 Calls mv_vps_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. MicroV will have something similar to KVM_EXIT_IO, but it will not have anything for KVM_EXIT_SHUTDOWN. KVM_EXIT_SHUTDOWN is a Linux specific thing that the shim will have to implement. 
 
