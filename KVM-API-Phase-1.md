@@ -32,15 +32,15 @@ KVM_SET_REGS                      | Required | Easy       | Small  | Not Started
 KVM_GET_SREGS                     | Required | Easy       | Small  | Not Started
 KVM_SET_SREGS                     | Required | Easy       | Small  | Not Started
 KVM_TRANSLATE                     | No       | N/A        | N/A    | N/A
-KVM_INTERRUPT                     | Required | Medium     | Medium | Not Started
+KVM_INTERRUPT                     | Maybe    | Medium     | Medium | Not Started
 KVM_GET_MSRS                      | Required | Easy       | Small  |
 KVM_SET_MSRS                      | Required | Easy       | Small  | Not Started
-KVM_SET_CPUID                     | Required | Easy       | Small  | Not Started
+KVM_SET_CPUID                     | Maybe    | Easy       | Small  | Not Started
 KVM_GET_CPUID2                    | Required | Easy       | Small  | Not Started
 KVM_SET_CPUID2                    | Required | Easy       | Small  | Not Started
 KVM_SET_SIGNAL_MASK               | No       | N/A        | N/A    | N/A
-KVM_GET_FPU                       | Required | Easy       | Small  | Not Started
-KVM_SET_FPU                       | Required | Easy       | Small  | Not Started
+KVM_GET_FPU                       | Maybe    | Easy       | Small  | Not Started
+KVM_SET_FPU                       | Maybe    | Easy       | Small  | Not Started
 KVM_CREATE_IRQCHIP                | Required | Hard       | Medium | Not Started
 KVM_IRQ_LINE                      | Required | Easy       | Small  | Not Started
 KVM_GET_IRQCHIP                   | Required | Easy       | Small  | Not Started
@@ -53,11 +53,11 @@ KVM_SET_VCPU_EVENTS               | Maybe    | Easy       | Small  | Not Started
 KVM_GET_DEBUGREGS                 | Required | Easy       | Small  | Not Started
 KVM_SET_DEBUGREGS                 | Required | Easy       | Small  | Not Started
 KVM_SET_USER_MEMORY_REGION        | Required | Medium     | Medium | Not Started
-KVM_SET_TSS_ADDR                  | No       | N/A        | N/A    | N/A
+KVM_SET_TSS_ADDR                  | Maybe    | Easy       | Small  | Not Started
 KVM_ENABLE_CAP                    | Maybe    | Easy       | Small  | Not Started
 KVM_GET_MP_STATE                  | Required | Easy       | Small  | Not Started
 KVM_SET_MP_STATE                  | Required | Easy       | Small  | Not Started
-KVM_SET_IDENTITY_MAP_ADDR         | No       | N/A        | N/A    | N/A
+KVM_SET_IDENTITY_MAP_ADDR         | Maybe    | Easy       | Small  | Not Started
 KVM_SET_BOOT_CPU_ID               | No       | N/A        | N/A    | N/A
 KVM_GET_XSAVE                     | Required | Easy       | Small  | Not Started
 KVM_SET_XSAVE                     | Required | Easy       | Small  | Not Started
@@ -71,8 +71,8 @@ KVM_GET_LAPIC                     | Required | Easy       | Small  | Not Started
 KVM_SET_LAPIC                     | Required | Easy       | Small  | Not Started
 KVM_IOEVENTFD                     | Required | Easy       | Medium | Not Started
 KVM_NMI                           | No       | N/A        | N/A    | N/A
-KVM_GET_ONE_REG                   | Required | Easy       | Small  | Not Started
-KVM_SET_ONE_REG                   | No       | N/A        | N/A    | N/A
+KVM_GET_ONE_REG                   | Maybe    | Easy       | Small  | Not Started
+KVM_SET_ONE_REG                   | Maybe    | Easy       | Small  | Not Started
 KVM_KVMCLOCK_CTRL                 | No       | N/A        | N/A    | N/A
 KVM_SIGNAL_MSI                    | Required | Medium     | Medium | Not Started
 KVM_CREATE_PIT2                   | Required | Medium     | Medium | Not Started
@@ -301,3 +301,4 @@ TBD. Not sure if this is needed.
 
 ## KVM_GET_EMULATED_CPUID
 Call mv_system_op_get_emulated_cpuids
+
