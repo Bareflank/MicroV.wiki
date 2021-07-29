@@ -47,6 +47,7 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - mv_vps_op_reg_get_system
 - mv_vps_op_reg_set_system
 - mv_vps_op_run
+- mv_vps_op_gva_to_gla
 - mv_vps_op_gla_to_gpa
 
 **SHIM_INIT:** <br>
@@ -62,7 +63,7 @@ Calls mv_vm_op_create_vm. This will return a VMID. The shim will have to create 
 Calls mv_vp_op_create_vp and mv_vps_op_create_vps. MicroV has a VP and a VPS. Most of the time, you will just work with the VPS. For this first step, think of them as the same thing. These will return a VPID and a VPSID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VPID or VPSID associated with the FD for MicroV hypercalls. 
 
 **KVM_SET_USER_MEMORY_REGION:** <br>
-Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_to_phys from the Linux kernel. DO NOT USE mv_vps_op_gva_to_gpa or mv_vps_op_gla_to_gpa. Those hypercalls are only needed for integration testing (or if we ever need to implement KVM_TRANSLATE). It should not be used by the shim unless we have to implement KVM_TRANSLATE in the future. This IOCTL might also have to break this one call into multiple hypercalls if it cannot be fit into a single hypercall. Also, this hypercall might perform a continuation as it is slow, so the IOCTL might have to handle this. Here are a couple of important notes:
+Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_to_phys from the Linux kernel. DO NOT USE mv_vps_op_gva_to_gla or mv_vps_op_gla_to_gpa. Those hypercalls are only needed for integration testing (or if we ever need to implement KVM_TRANSLATE). It should not be used by the shim unless we have to implement KVM_TRANSLATE in the future. This IOCTL might also have to break this one call into multiple hypercalls if it cannot be fit into a single hypercall. Also, this hypercall might perform a continuation as it is slow, so the IOCTL might have to handle this. Here are a couple of important notes:
 - Userspace for a normal VM might ask the shim to map gigabytes of memory. The memory set here is the "physical" memory that the guest will use, so it is the guest's representation of RAM. Like actual MMIO on x86, there might be multiple regions. Some are RAM, some are memory mapped PCI devices, etc. So userspace may actually call this more than once. That is why KVM has this idea of "slots". We will have to implement this. 
 - The memory region provided by userspace CANNOT BE PAGED OUT. This is important. The shim driver will have to "lock" this memory. Not sure how this is done from the Linux kernel, but we need to determine what Linux APIs are used to take a userspace buffer of memory and tell the kernel that it cannot be paged out. 
 - Userspace will provide a "userspace" virtual address and a size. This is not a "kernel" virtual address. It is a "userspace" virtual address (thanks to Meltdown, they are not the same). MicroV only talks "guest physical addresses (GPAs)". The shim driver is executing in the kernel, which is in a VM, so the kernel's idea of a physical address is a GPA. So, all the shim has to do is a userspace address (i.e., virtual address) to physical address (i.e., GPA) translation. 
