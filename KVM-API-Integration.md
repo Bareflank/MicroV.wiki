@@ -18,37 +18,39 @@ The first step will be to get the following working:
 https://zserge.com/posts/kvm/
 
 This will require that we verify that this works with regular KVM. Once that is done, we can use this to ensure that MicroV can run the same code. Getting MicroV to run such a simple example will ensure all of the basics are in place and working. This includes the following KVM APIs:
-- KVM_CREATE_VM
-- KVM_CREATE_VCPU
-- KVM_SET_USER_MEMORY_REGION
-- KVM_GET_VCPU_MMAP_SIZE
-- KVM_GET_REGS
-- KVM_SET_REGS
-- KVM_GET_SREGS
-- KVM_SET_SREGS
-- KVM_RUN
+- [x] SHMI_INIT
+- [x] SHMI_FINI
+- [ ] KVM_CREATE_VM
+- [ ] KVM_CREATE_VCPU
+- [ ] KVM_SET_USER_MEMORY_REGION
+- [ ] KVM_GET_VCPU_MMAP_SIZE
+- [ ] KVM_GET_REGS
+- [ ] KVM_SET_REGS
+- [ ] KVM_GET_SREGS
+- [ ] KVM_SET_SREGS
+- [ ] KVM_RUN
 
 For KVM_RUN, we will need the following exit reasons implemented:
-- KVM_EXIT_IO
-- KVM_EXIT_SHUTDOWN
+- [ ] KVM_EXIT_IO
+- [ ] KVM_EXIT_SHUTDOWN
 
 From a MicroV point of view, we will need the following ABIs defined and implemented (the ABI is still in flux but should settle shortly)
-- mv_id_op_version
-- mv_handle_op_open_handle
-- mv_handle_op_close_handle
-- mv_pp_op_get_shared_page_gpa
-- mv_pp_op_set_shared_page_gpa
-- mv_vm_op_create_vm
-- mv_vm_op_mmio_map
-- mv_vp_op_create_vp
-- mv_vps_op_create_vps
-- mv_vps_op_reg_get_general
-- mv_vps_op_reg_set_general
-- mv_vps_op_reg_get_system
-- mv_vps_op_reg_set_system
-- mv_vps_op_run
-- mv_vps_op_gva_to_gla
-- mv_vps_op_gla_to_gpa
+- [x] mv_id_op_version 
+- [x] mv_handle_op_open_handle
+- [x] mv_handle_op_close_handle
+- [ ] mv_pp_op_get_shared_page_gpa (started by rianquinn)
+- [ ] mv_pp_op_set_shared_page_gpa (started by rianquinn)
+- [ ] mv_vm_op_create_vm
+- [ ] mv_vm_op_mmio_map
+- [ ] mv_vp_op_create_vp
+- [ ] mv_vps_op_create_vps
+- [ ] mv_vps_op_reg_get_general
+- [ ] mv_vps_op_reg_set_general
+- [ ] mv_vps_op_reg_get_system
+- [ ] mv_vps_op_reg_set_system
+- [ ] mv_vps_op_run
+- [ ] mv_vps_op_gva_to_gla
+- [ ] mv_vps_op_gla_to_gpa
 
 **SHIM_INIT:** <br>
 This will call mv_id_op_version and make sure the version is correct. If it is, it will call mv_handle_op_open_handle to get a handle. It will then, on each PP, call mv_pp_op_set_shared_page_gpa to set the GPA of the PP's shared page. This shared page will be used to pass non-register based arguments between MicroV and the shim. For example, mv_vps_op_run takes a structure, as there is more data than can git in the registers alone. The shared page is used for all of this. 
@@ -90,4 +92,71 @@ Calls mv_vps_op_reg_set_system
 
 **KVM_RUN:** <br>
 Calls mv_vps_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. MicroV will have something similar to KVM_EXIT_IO, but it will not have anything for KVM_EXIT_SHUTDOWN. KVM_EXIT_SHUTDOWN is a Linux specific thing that the shim will have to implement. 
+
+# Step 2 (QEMU demo)
+The second step will be to get QEMU working without the need for MicroV to handle interrupts (meaning no IRQCHIP). 
+https://github.com/qemu/qemu
+
+Like step one, this will not include guest SMP support. Since QEMU will be handling guest interrupts and LAPIC, IOAPIC, PIC and PIT emulation, the gust will be slower than we would like, but this demo will provide the ability to run a full Linux Ubuntu 18.04/20.04 VM. This demo will include the ability to run a guest VM on any root VP, including root VP migration (meaning the root OS can move the guest VM from one root VP to another). The following additional IOCTLs will need to be implemented:
+- [ ] KVM_GET_API_VERSION
+- [ ] KVM_GET_MSR_INDEX_LIST
+- [ ] KVM_GET_MSR_FEATURE_INDEX_LIST
+- [ ] KVM_CHECK_EXTENSION
+- [ ] KVM_TRANSLATE
+- [ ] KVM_INTERRUPT
+- [ ] KVM_GET_MSRS
+- [ ] KVM_SET_MSRS
+- [ ] KVM_SET_CPUID
+- [ ] KVM_GET_CPUID2
+- [ ] KVM_SET_CPUID2
+- [ ] KVM_GET_FPU
+- [ ] KVM_SET_FPU
+- [ ] KVM_GET_DEBUGREGS
+- [ ] KVM_SET_DEBUGREGS
+- [ ] KVM_SET_TSS_ADDR
+- [ ] KVM_GET_MP_STATE
+- [ ] KVM_SET_MP_STATE
+- [ ] KVM_SET_IDENTITY_MAP_ADDR
+- [ ] KVM_GET_XSAVE
+- [ ] KVM_SET_XSAVE
+- [ ] KVM_GET_XCRS
+- [ ] KVM_SET_XCRS
+- [ ] KVM_GET_SUPPORTED_CPUID
+- [ ] KVM_GET_TSC_KHZ
+- [ ] KVM_GET_ONE_REG
+- [ ] KVM_GET_EMULATED_CPUID
+
+# Step 3 (rust-vmm demo)
+The third step will be to get rust-vmm working. This will require MicroV to handle interrupts, meaning MicroV will have to emulate the LAPIC, IOAPIC, PIC and PIT. 
+https://github.com/rust-vmm/vmm-reference
+
+Like the previous demos, this will not include guest SMP support. PCI pass-through will however be included to ensure that the emulated devices provided by MicroV are working properly. To start, PCI pass-through will only include NICs. To support PCI pass-through, MicroV will enable external interrupt exiting in the root VM. Future versions of MicroV might include a root VM driver to trap on PCI pass-through specific interrupts and forward them to the correct guest VMs as needed to allow MicroV to disable external interrupt handling from the root VM. But for now, external interrupt exiting will be used to simplify this demo. 
+The following additional IOCTLs will need to be implemented:
+- [ ] KVM_CREATE_IRQCHIP
+- [ ] KVM_IRQ_LINE
+- [ ] KVM_GET_IRQCHIP
+- [ ] KVM_SET_IRQCHIP
+- [ ] KVM_SET_GSI_ROUTING
+- [ ] KVM_GET_LAPIC
+- [ ] KVM_SET_LAPIC
+- [ ] KVM_IOEVENTFD
+- [ ] KVM_SIGNAL_MSI
+- [ ] KVM_CREATE_PIT2
+- [ ] KVM_GET_PIT2
+- [ ] KVM_SET_PIT2
+- [ ] KVM_IRQFD
+
+# Step 4 (higher TRL demo)
+The fourth step will be to raise the TRL of the previous demos and include lockdown support (i.e., deprivilege the root VM) This will include support for additional test systems and PCI pass-through devices. All unit and integration testing will be complete as well. To deprivilege the root VM, a complete analysis will need to be made as to what memory and additional gust state like general purpose and system registers QEMU and rust-vmm require. All additional resources will be locked down to prevent access to the root VM. This lock-down should take place before the first mv_vps_op_run is called. 
+
+# Future Steps
+In the future, the following will also be added:
+- [ ] Guest SMP support
+- [ ] Support for Intel
+- [ ] Support for ARM (aarch64, ServerReady only)
+- [ ] Support for RISC-V (tbd)
+- [ ] Support for Windows guest VMs
+- [ ] Support for RTOS guest VMs
+- [ ] Support for Windows root VM
+- [ ] Support for RTOS root VM
 
