@@ -159,4 +159,45 @@ In the future, the following will also be added:
 - [ ] Support for RTOS guest VMs
 - [ ] Support for Windows root VM
 - [ ] Support for RTOS root VM
+- [ ] Support for AMD nested virtualization
+- [ ] Support for Intel nested virtualization
+- [ ] Support for device domains
+
+# Additional Notes
+There are some IOCTLs that we are not sure if they are needed. If they are, they should be removed from this list and added to the lists above as needed. These include:
+- KVM_GET_VCPU_EVENTS
+- KVM_SET_VCPU_EVENTS
+- KVM_ENABLE_CAP
+- KVM_CREATE_DEVICE
+- KVM_GET_DEVICE_ATTR
+- KVM_SET_DEVICE_ATTR
+- KVM_HAS_DEVICE_ATTR
+
+IOCTLs that we believe are not needed are as follows. Again, if these are needed, they should be removed from this list and added to the lists above. Keep in mind that if they are needed, it is possible that we are not providing the right capabilities to software, and we might simply need to tweak the capabilities instead. Finally, some of these might be needed if we add support for nested virtualization, SEV/TDX, or VM migration. 
+- KVM_GET_DIRTY_LOG
+- KVM_SET_SIGNAL_MASK
+- KVM_XEN_HVM_CONFIG
+- KVM_GET_CLOCK
+- KVM_SET_CLOCK
+- KVM_SET_BOOT_CPU_ID
+- KVM_SET_TSC_KHZ
+- KVM_NMI
+- KVM_KVMCLOCK_CTRL
+- KVM_SET_GUEST_DEBUG
+- KVM_SMI
+- KVM_X86_GET_MCE_CAP_SUPPORTED
+- KVM_X86_SETUP_MCE
+- KVM_X86_SET_MCE
+- KVM_MEMORY_ENCRYPT_OP
+- KVM_MEMORY_ENCRYPT_REG_REGION
+- KVM_MEMORY_ENCRYPT_UNREG_REGION
+- KVM_HYPERV_EVENTFD
+- KVM_GET_NESTED_STATE
+- KVM_SET_NESTED_STATE
+- KVM_REGISTER_COALESCED_MMIO
+- KVM_UNREGISTER_COALESCED_MMIO
+- KVM_CLEAR_DIRTY_LOG
+- KVM_GET_SUPPORTED_HV_CPUID
+- KVM_SET_PMU_EVENT_FILTER
+
 
