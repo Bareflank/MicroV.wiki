@@ -1,6 +1,8 @@
 # Description
 
-The goal of this effort is to implement KVM support in MicroV. For more information on KVM, please see the [following](https://www.kernel.org/doc/Documentation/virtual/kvm/api.txt).
+The goal of this effort is to implement KVM support in MicroV. 
+- For more information on KVM, please see [this](https://www.kernel.org/doc/Documentation/virtual/kvm/api.txt). 
+- For more information on MicroV, please see [this](https://github.com/Bareflank/MicroV/blob/master/docs/MicroV%20Hypercall%20Specification.md).
 
 ![MicroV](https://i.ibb.co/yYFCzhB/Screenshot-2021-07-15-110321.png)
 
