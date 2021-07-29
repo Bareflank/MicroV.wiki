@@ -30,6 +30,11 @@ This will require that we verify that this works with regular KVM. Once that is 
 - [ ] KVM_SET_SREGS
 - [ ] KVM_RUN
 
+When userspace calls an IOCTL, it will end up in the entry.c code in the shim driver. The entry.c code will call the appropriate dispatch_xxx function. These dispatch functions DO NOT IMPLEMENT the hypercall. All they do is execute copy_to_user, copy_from_user to/from a struct on the stack and then call the appropriate handle_xxx function in the shim's src directory. For an example of the copy functions, see the following:
+https://elixir.bootlin.com/linux/v5.13-rc7/source/virt/kvm/kvm_main.c#L3504
+
+The handle_ function actually implement the KVM IOCTL. The handle_ functions CANNOT CALL LINUX APIS. This code is designed to be common between all operating systems. If a Linux API is needed, it should use a platform_xxx function to do it. If a platform_xxx function is missing, please reach out over slack with what you think should be added. We will need to work together to determine what the API should look like to ensure it will work with other operating systems. In general, the handle_xxx functions will be making the actual calls to mv_xxx hypercalls, implementing KVM IOCTLs that are shim only (meaning there are no hypercalls to make), and handling KVM to MicroV ABI conversions as needed. 
+
 For KVM_RUN, we will need the following exit reasons implemented:
 - [ ] KVM_EXIT_IO
 - [ ] KVM_EXIT_SHUTDOWN
@@ -79,19 +84,21 @@ Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_
 Returns the size of the KVM_RUN struct. No hypercalls are needed for this. 
 
 **KVM_GET_REGS:** <br>
-Calls mv_vps_op_reg_get_general
+Calls mv_vps_op_reg_get_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SET_REGS:** <br>
-Calls mv_vps_op_reg_set_general
+Calls mv_vps_op_reg_set_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SGET_REGS:** <br>
-Calls mv_vps_op_reg_get_system
+Calls mv_vps_op_reg_get_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SSET_REGS:** <br>
-Calls mv_vps_op_reg_set_system
+Calls mv_vps_op_reg_set_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_RUN:** <br>
-Calls mv_vps_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. MicroV will have something similar to KVM_EXIT_IO, but it will not have anything for KVM_EXIT_SHUTDOWN. KVM_EXIT_SHUTDOWN is a Linux specific thing that the shim will have to implement. 
+Calls mv_vps_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. The following are some important notes:
+- The way that KVM_RUN works is that when the userspace application is ready to run the VM, it will do so by making a call to KVM_RUN which runs a VCPU. When guest SMP support is finally added, you would actually have more than one thread for each VCPU and KVM_RUN is executed by each thread. When MicroV detects that there is something for the userspace app to complete, it will return from KVM_RUN with an exit reason and in some cases, information needed to handle the exit. Once the exit has been handled by the userspace application, it will execute KVM_RUN again, and the process repeats until it is time to kill the VM, or the VM kills itself. 
+- MicroV will have something similar to KVM_EXIT_IO, but it will not have anything for KVM_EXIT_SHUTDOWN. KVM_EXIT_SHUTDOWN is a Linux specific thing that the shim will have to implement. How this is done is currently unknown. The application that runs the VM will be in an endless loop, so I assume that a CTRL+C would be used to stop the VM. How the shim driver catches this and returns from KVM_RUN with KVM_EXIT_SHUTDOWN is unknown. Look at the KVM driver to see how it handle this. 
 
 # Step 2 (QEMU demo)
 The second step will be to get QEMU working without the need for MicroV to handle interrupts (meaning no IRQCHIP). 
