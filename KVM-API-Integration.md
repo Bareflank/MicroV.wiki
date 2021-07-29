@@ -35,11 +35,11 @@ For KVM_RUN, we will need the following exit reasons implemented:
 - [ ] KVM_EXIT_SHUTDOWN
 
 From a MicroV point of view, we will need the following ABIs defined and implemented (the ABI is still in flux but should settle shortly)
-- [x] mv_id_op_version 
-- [x] mv_handle_op_open_handle
-- [x] mv_handle_op_close_handle
-- [ ] mv_pp_op_get_shared_page_gpa (started by rianquinn)
-- [ ] mv_pp_op_set_shared_page_gpa (started by rianquinn)
+- [x] ~~mv_id_op_version~~
+- [x] ~~mv_handle_op_open_handle~~
+- [x] ~~mv_handle_op_close_handle~~
+- [ ] (rianquinn) mv_pp_op_get_shared_page_gpa
+- [ ] (rianquinn) mv_pp_op_set_shared_page_gpa
 - [ ] mv_vm_op_create_vm
 - [ ] mv_vm_op_mmio_map
 - [ ] mv_vp_op_create_vp
