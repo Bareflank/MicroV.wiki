@@ -50,17 +50,17 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_vm_op_create_vm
 - [ ] mv_vm_op_mmio_map
 - [ ] mv_vp_op_create_vp
-- [ ] mv_vps_op_create_vps
-- [ ] mv_vps_op_reg_get_general
-- [ ] mv_vps_op_reg_set_general
-- [ ] mv_vps_op_reg_get_system
-- [ ] mv_vps_op_reg_set_system
-- [ ] mv_vps_op_run
-- [ ] mv_vps_op_gva_to_gla
-- [ ] mv_vps_op_gla_to_gpa
+- [ ] mv_vs_op_create_vs
+- [ ] mv_vs_op_reg_get_general
+- [ ] mv_vs_op_reg_set_general
+- [ ] mv_vs_op_reg_get_system
+- [ ] mv_vs_op_reg_set_system
+- [ ] mv_vs_op_run
+- [ ] mv_vs_op_gva_to_gla
+- [ ] mv_vs_op_gla_to_gpa
 
 **SHIM_INIT:** <br>
-This will call mv_id_op_version and make sure the version is correct. If it is, it will call mv_handle_op_open_handle to get a handle. It will then, on each PP, call mv_pp_op_set_shared_page_gpa to set the GPA of the PP's shared page. This shared page will be used to pass non-register based arguments between MicroV and the shim. For example, mv_vps_op_run takes a structure, as there is more data than can git in the registers alone. The shared page is used for all of this.
+This will call mv_id_op_version and make sure the version is correct. If it is, it will call mv_handle_op_open_handle to get a handle. It will then, on each PP, call mv_pp_op_set_shared_page_gpa to set the GPA of the PP's shared page. This shared page will be used to pass non-register based arguments between MicroV and the shim. For example, mv_vs_op_run takes a structure, as there is more data than can git in the registers alone. The shared page is used for all of this.
 
 **SHIM_FINI:** <br>
 Calls mv_handle_op_close_handle
@@ -69,10 +69,10 @@ Calls mv_handle_op_close_handle
 Calls mv_vm_op_create_vm. This will return a VMID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VMID associated with the FD for MicroV hypercalls.
 
 **KVM_CREATE_VCPU:** <br>
-Calls mv_vp_op_create_vp and mv_vps_op_create_vps. MicroV has a VP and a VPS. Most of the time, you will just work with the VPS. For this first step, think of them as the same thing. These will return a VPID and a VPSID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VPID or VPSID associated with the FD for MicroV hypercalls.
+Calls mv_vp_op_create_vp and mv_vs_op_create_vs. MicroV has a VP and a VS. Most of the time, you will just work with the VS. For this first step, think of them as the same thing. These will return a VPID and a VSID. The shim will have to create an FD for userspace software. Any time that FD is used, it will need to use the VPID or VSID associated with the FD for MicroV hypercalls.
 
 **KVM_SET_USER_MEMORY_REGION:** <br>
-Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_to_phys from the Linux kernel. DO NOT USE mv_vps_op_gva_to_gla or mv_vps_op_gla_to_gpa. Those hypercalls are only needed for integration testing (or if we ever need to implement KVM_TRANSLATE). It should not be used by the shim unless we have to implement KVM_TRANSLATE in the future. This IOCTL might also have to break this one call into multiple hypercalls if it cannot be fit into a single hypercall. Also, this hypercall might perform a continuation as it is slow, so the IOCTL might have to handle this. Here are a couple of important notes:
+Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_to_phys from the Linux kernel. DO NOT USE mv_vs_op_gva_to_gla or mv_vs_op_gla_to_gpa. Those hypercalls are only needed for integration testing (or if we ever need to implement KVM_TRANSLATE). It should not be used by the shim unless we have to implement KVM_TRANSLATE in the future. This IOCTL might also have to break this one call into multiple hypercalls if it cannot be fit into a single hypercall. Also, this hypercall might perform a continuation as it is slow, so the IOCTL might have to handle this. Here are a couple of important notes:
 - Userspace for a normal VM might ask the shim to map gigabytes of memory. The memory set here is the "physical" memory that the guest will use, so it is the guest's representation of RAM. Like actual MMIO on x86, there might be multiple regions. Some are RAM, some are memory mapped PCI devices, etc. So userspace may actually call this more than once. That is why KVM has this idea of "slots". We will have to implement this.
 - The memory region provided by userspace CANNOT BE PAGED OUT. This is important. The shim driver will have to "lock" this memory. Not sure how this is done from the Linux kernel, but we need to determine what Linux APIs are used to take a userspace buffer of memory and tell the kernel that it cannot be paged out.
 - Userspace will provide a "userspace" virtual address and a size. This is not a "kernel" virtual address. It is a "userspace" virtual address (thanks to Meltdown, they are not the same). MicroV only talks "guest physical addresses (GPAs)". The shim driver is executing in the kernel, which is in a VM, so the kernel's idea of a physical address is a GPA. So, all the shim has to do is a userspace address (i.e., virtual address) to physical address (i.e., GPA) translation.
@@ -86,19 +86,19 @@ Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_
 Returns the size of the KVM_RUN struct. No hypercalls are needed for this.
 
 **KVM_GET_REGS:** <br>
-Calls mv_vps_op_reg_get_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_get_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SET_REGS:** <br>
-Calls mv_vps_op_reg_set_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_set_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SGET_REGS:** <br>
-Calls mv_vps_op_reg_get_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_get_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_SSET_REGS:** <br>
-Calls mv_vps_op_reg_set_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_set_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
 
 **KVM_RUN:** <br>
-Calls mv_vps_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. The following are some important notes:
+Calls mv_vs_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. The following are some important notes:
 - The way that KVM_RUN works is that when the userspace application is ready to run the VM, it will do so by making a call to KVM_RUN which runs a VCPU. When guest SMP support is finally added, you would actually have more than one thread for each VCPU and KVM_RUN is executed by each thread. When MicroV detects that there is something for the userspace app to complete, it will return from KVM_RUN with an exit reason and in some cases, information needed to handle the exit. Once the exit has been handled by the userspace application, it will execute KVM_RUN again, and the process repeats until it is time to kill the VM, or the VM kills itself.
 - MicroV will have something similar to KVM_EXIT_IO, but it will not have anything for KVM_EXIT_SHUTDOWN. KVM_EXIT_SHUTDOWN is a Linux specific thing that the shim will have to implement. How this is done is currently unknown. The application that runs the VM will be in an endless loop, so I assume that a CTRL+C would be used to stop the VM. How the shim driver catches this and returns from KVM_RUN with KVM_EXIT_SHUTDOWN is unknown. Look at the KVM driver to see how it handle this.
 
@@ -143,22 +143,22 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_pp_op_cpuid_get_supported
 - [ ] mv_pp_op_cpuid_get_emulated
 - [ ] mv_id_op_has_capability
-- [ ] mv_vps_op_gla_to_gpa
-- [ ] mv_vps_op_interrupt
-- [ ] mv_vps_op_msr_get_list
-- [ ] mv_vps_op_msr_set_list
-- [ ] mv_vps_op_cpuid_get_list
-- [ ] mv_vps_op_cpuid_set_list
-- [ ] mv_vps_op_fpu_get_all
-- [ ] mv_vps_op_fpu_set_all
-- [ ] mv_vps_op_reg_get
-- [ ] mv_vps_op_reg_set
-- [ ] mv_vps_op_reg_get_debug
-- [ ] mv_vps_op_reg_set_debug
-- [ ] mv_vps_op_mp_state_get
-- [ ] mv_vps_op_mp_state_set
-- [ ] mv_vps_op_xsave_get_all
-- [ ] mv_vps_op_xsave_set_all
+- [ ] mv_vs_op_gla_to_gpa
+- [ ] mv_vs_op_interrupt
+- [ ] mv_vs_op_msr_get_list
+- [ ] mv_vs_op_msr_set_list
+- [ ] mv_vs_op_cpuid_get_list
+- [ ] mv_vs_op_cpuid_set_list
+- [ ] mv_vs_op_fpu_get_all
+- [ ] mv_vs_op_fpu_set_all
+- [ ] mv_vs_op_reg_get
+- [ ] mv_vs_op_reg_set
+- [ ] mv_vs_op_reg_get_debug
+- [ ] mv_vs_op_reg_set_debug
+- [ ] mv_vs_op_mp_state_get
+- [ ] mv_vs_op_mp_state_set
+- [ ] mv_vs_op_xsave_get_all
+- [ ] mv_vs_op_xsave_set_all
 - [ ] mv_pp_op_tsc_get_khz
 
 **KVM_GET_API_VERSION:** <br>
@@ -174,53 +174,53 @@ Calls mv_pp_op_msr_get_permissable. Will need to translate between MicroV and KV
 Calls mv_id_op_has_capability. Some of the capabilities will just be enabled by the shim driver without having to call MicroV as the ABI will just be there. But if there are ABIs that are optional for MicroV, the shim can call mv_id_op_has_capability and relay the information to userspace as needed.
 
 **KVM_TRANSLATE:** <br>
-Calls mv_vps_op_gla_to_gpa. MicroV uses registers only for this, so the shim will have to translate from MicroV registers to the kvm_translation struct. It should be noted here that KVM's docs say "virtual" address, but the struct takes a linear address. Since the API does not include a segment register, it has to be a GLA to GPA conversion as you cannot convert a virtual address to a physical address without knowing what segment you want to use. Someone clearly figured this out when they updated the kvm_translation struct, but nobody updated the documentation. KVM in this case is just assuming that a virtual address is the same thing as a linear address, and they are not. Virtual address uses segmentation while linear addresses use paging. It just so happens that on most systems, the segment's base address for CS, SS and DS is set to 0, so the virtual address and linear address appear the same.
+Calls mv_vs_op_gla_to_gpa. MicroV uses registers only for this, so the shim will have to translate from MicroV registers to the kvm_translation struct. It should be noted here that KVM's docs say "virtual" address, but the struct takes a linear address. Since the API does not include a segment register, it has to be a GLA to GPA conversion as you cannot convert a virtual address to a physical address without knowing what segment you want to use. Someone clearly figured this out when they updated the kvm_translation struct, but nobody updated the documentation. KVM in this case is just assuming that a virtual address is the same thing as a linear address, and they are not. Virtual address uses segmentation while linear addresses use paging. It just so happens that on most systems, the segment's base address for CS, SS and DS is set to 0, so the virtual address and linear address appear the same.
 
 **KVM_INTERRUPT:** <br>
-Calls mv_vps_op_interrupt
+Calls mv_vs_op_interrupt
 
 **KVM_GET_MSRS:** <br>
-Calls mv_vps_op_msr_get_list
+Calls mv_vs_op_msr_get_list
 
 **KVM_SET_MSRS:** <br>
-Calls mv_vps_op_msr_set_list
+Calls mv_vs_op_msr_set_list
 
 **KVM_GET_CPUID2:** <br>
-Calls mv_vps_op_cpuid_get_list
+Calls mv_vs_op_cpuid_get_list
 
 **KVM_SET_CPUID:** <br>
 **KVM_SET_CPUID2:** <br>
-Calls mv_vps_op_cpuid_set_list
+Calls mv_vs_op_cpuid_set_list
 
 **KVM_GET_FPU:** <br>
-Calls mv_vps_op_fpu_get_all
+Calls mv_vs_op_fpu_get_all
 
 **KVM_SET_FPU:** <br>
-Calls mv_vps_op_fpu_set_all
+Calls mv_vs_op_fpu_set_all
 
 **KVM_GET_DEBUGREGS:** <br>
-Calls mv_vps_op_reg_get_debug
+Calls mv_vs_op_reg_get_debug
 
 **KVM_SET_DEBUGREGS:** <br>
-Calls mv_vps_op_reg_set_debug
+Calls mv_vs_op_reg_set_debug
 
 **KVM_GET_MP_STATE:** <br>
-Calls mv_vps_op_mp_state_get
+Calls mv_vs_op_mp_state_get
 
 **KVM_SET_MP_STATE:** <br>
-Calls mv_vps_op_mp_state_set
+Calls mv_vs_op_mp_state_set
 
 **KVM_GET_XSAVE:** <br>
-Calls mv_vps_op_xsave_get_all
+Calls mv_vs_op_xsave_get_all
 
 **KVM_SET_XSAVE:** <br>
-Calls mv_vps_op_xsave_set_all
+Calls mv_vs_op_xsave_set_all
 
 **KVM_GET_XCRS:** <br>
-Calls mv_vps_op_reg_get, asking for XCR0
+Calls mv_vs_op_reg_get, asking for XCR0
 
 **KVM_SET_XCRS:** <br>
-Calls mv_vps_op_reg_set, asking for XCR0
+Calls mv_vs_op_reg_set, asking for XCR0
 
 **KVM_GET_SUPPORTED_CPUID:** <br>
 Calls mv_pp_op_cpuid_get_supported
@@ -229,10 +229,10 @@ Calls mv_pp_op_cpuid_get_supported
 Calls mv_pp_op_tsc_get_khz
 
 **KVM_GET_ONE_REG:** <br>
-Calls mv_vps_op_reg_get
+Calls mv_vs_op_reg_get
 
 **KVM_SET_ONE_REG:** <br>
-Calls mv_vps_op_reg_set
+Calls mv_vs_op_reg_set
 
 **KVM_GET_EMULATED_CPUID:** <br>
 Calls mv_pp_op_cpuid_get_emulated
@@ -258,7 +258,7 @@ The following additional IOCTLs will need to be implemented:
 - [ ] KVM_IRQFD
 
 # Step 4 (higher TRL demo)
-The fourth step will be to raise the TRL of the previous demos and include lockdown support (i.e., deprivilege the root VM) This will include support for additional test systems and PCI pass-through devices. All unit and integration testing will be complete as well. To deprivilege the root VM, a complete analysis will need to be made as to what memory and additional gust state like general purpose and system registers QEMU and rust-vmm require. All additional resources will be locked down to prevent access to the root VM. This lock-down should take place before the first mv_vps_op_run is called.
+The fourth step will be to raise the TRL of the previous demos and include lockdown support (i.e., deprivilege the root VM) This will include support for additional test systems and PCI pass-through devices. All unit and integration testing will be complete as well. To deprivilege the root VM, a complete analysis will need to be made as to what memory and additional gust state like general purpose and system registers QEMU and rust-vmm require. All additional resources will be locked down to prevent access to the root VM. This lock-down should take place before the first mv_vs_op_run is called.
 
 # Future Steps
 In the future, the following will also be added:
