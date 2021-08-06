@@ -86,16 +86,16 @@ Calls mv_vm_op_mmio_map. Will have to perform GVA to GPA conversions using virt_
 Returns the size of the KVM_RUN struct. No hypercalls are needed for this.
 
 **KVM_GET_REGS:** <br>
-Calls mv_vs_op_reg_get_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_get_list. This hypercall allows you to fill in a list of the registers that you want and it will return their value or it will return an error code. Simply ask for the registers that KVM wants for this hypercall. 
 
 **KVM_SET_REGS:** <br>
-Calls mv_vs_op_reg_set_general. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+Calls mv_vs_op_reg_set_list. This hypercall allows you to fill in a list of the registers that you want to set and it will set their values or it will return an error code. Simply ask to set the registers that KVM wants for this hypercall. 
 
-**KVM_SGET_REGS:** <br>
-Calls mv_vs_op_reg_get_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+**KVM_GET_SREGS:** <br>
+Calls mv_vs_op_reg_get_list and mv_vs_op_msr_get_list. These hypercall allows you to fill in a list of the registers and MSRs that you want and it will return their values or it will return an error code. Simply ask for the registers and MSRs that KVM wants for this hypercall. 
 
-**KVM_SSET_REGS:** <br>
-Calls mv_vs_op_reg_set_system. The structures for MicroV and KVM will either be the same or very similar. This should be really simple to implement.
+**KVM_SET_SREGS:** <br>
+Calls mv_vs_op_reg_set_list and mv_vs_op_msr_set_list. This hypercall allows you to fill in a list of the registers and MSRs that you want to set and it will set their values or it will return an error code. Simply ask to set the registers and MSRs that KVM wants for this hypercall. 
 
 **KVM_RUN:** <br>
 Calls mv_vs_op_run. This IOCTL will have to translate between MicroV's ABI and KVM's. The following are some important notes:
