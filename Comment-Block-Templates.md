@@ -9,6 +9,10 @@ All single line comments use the following form:
 /// @brief <short description>
 ```
 
+``` c
+/** @breif <short description> */
+```
+
 # Classes/Structs/Enum Templates
 
 All object types use the following (remove fields that are not used, and all comment blocks should end with an empty ///, also change class to struct or enum as needed):
