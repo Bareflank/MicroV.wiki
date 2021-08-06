@@ -49,6 +49,7 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] (rianquinn) mv_pp_op_set_shared_page_gpa
 - [ ] mv_vm_op_create_vm
 - [ ] mv_vm_op_mmio_map
+- [ ] mv_vm_op_mmio_unmap
 - [ ] mv_vp_op_create_vp
 - [ ] mv_vs_op_create_vs
 - [ ] mv_vs_op_reg_get
