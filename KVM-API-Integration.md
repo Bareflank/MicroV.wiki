@@ -51,8 +51,10 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_vm_op_mmio_map
 - [ ] mv_vp_op_create_vp
 - [ ] mv_vs_op_create_vs
-- [ ] mv_vs_op_regs_get
-- [ ] mv_vs_op_regs_set
+- [ ] mv_vs_op_reg_get
+- [ ] mv_vs_op_reg_set
+- [ ] mv_vs_op_reg_get_list
+- [ ] mv_vs_op_reg_set_list
 - [ ] mv_vs_op_run
 - [ ] mv_vs_op_gva_to_gla
 - [ ] mv_vs_op_gla_to_gpa
@@ -149,8 +151,6 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_vs_op_cpuid_set_list
 - [ ] mv_vs_op_fpu_get_all
 - [ ] mv_vs_op_fpu_set_all
-- [ ] mv_vs_op_reg_get
-- [ ] mv_vs_op_reg_set
 - [ ] mv_vs_op_mp_state_get
 - [ ] mv_vs_op_mp_state_set
 - [ ] mv_vs_op_xsave_get_all
