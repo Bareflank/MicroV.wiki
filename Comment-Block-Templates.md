@@ -26,6 +26,19 @@ All object types use the following (remove fields that are not used, and all com
 ///
 ```
 
+```c
+/**
+ * @struct 
+ *
+ * <!-- description -->
+ *   @brief 
+ *   @include 
+ *
+ * <!-- notes -->
+ *   @note 
+ */
+```
+
 # Function Templates
 
 All functions use the following (remove fields that are not used, and all comment blocks should end with an empty ///)::
@@ -42,6 +55,20 @@ All functions use the following (remove fields that are not used, and all commen
 ///   @param <variable name> <description>
 ///   @return <description>
 ///
+```
+
+```c
+/**
+ * <!-- description -->
+ *   @brief 
+ *
+ * <!-- notes -->
+ *   @note 
+ *
+ * <!-- inputs/outputs -->
+ *   @param 
+ *   @return 
+ */
 ```
 
 # VSCode Snippets
@@ -114,6 +141,46 @@ The following can be used with VSCode to automate the process of adding a functi
             "///"
         ],
         "description": "Enum Comment"
+    }
+}
+```
+
+And for c:
+``` json
+{
+    "Function Comment": {
+        "prefix": "comment_function",
+        "body": [
+            "/**",
+            " * <!-- description -->",
+            " *   @brief $1",
+            " *",
+            " * <!-- notes -->",
+            " *   @note $4",
+            " *",
+            " * <!-- inputs/outputs -->",
+            " *   @param $8",
+            " *   @return $9",
+            " */"
+        ],
+        "description": "Function Comment"
+    },
+    "Struct Comment": {
+        "prefix": "comment_struct",
+        "body": [
+            "/**",
+            " * @struct $0",
+            " *",
+            " * <!-- description -->",
+            " *   @brief $1",
+            " *   @include $2",
+            " *",
+            " * <!-- notes -->",
+            " *   @note $3",
+            " */"
+        ],
+        "description": "Struct Comment"
+    }
     }
 }
 ```
