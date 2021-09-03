@@ -22,7 +22,7 @@ https://zserge.com/posts/kvm/
 This will require that we verify that this works with regular KVM. Once that is done, we can use this to ensure that MicroV can run the same code. Getting MicroV to run such a simple example will ensure all of the basics are in place and working. This includes the following KVM APIs:
 - [x] ~~SHMI_INIT~~
 - [x] ~~SHMI_FINI~~
-- [ ] KVM_CREATE_VM
+- [x] KVM_CREATE_VM
 - [ ] KVM_CREATE_VCPU
 - [ ] KVM_SET_USER_MEMORY_REGION
 - [ ] KVM_GET_VCPU_MMAP_SIZE
