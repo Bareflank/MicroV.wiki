@@ -23,7 +23,7 @@ This will require that we verify that this works with regular KVM. Once that is 
 - [x] ~~SHMI_INIT~~
 - [x] ~~SHMI_FINI~~
 - [x] ~~KVM_CREATE_VM~~
-- [ ] KVM_CREATE_VCPU
+- [X] ~~KVM_CREATE_VCPU~~
 - [ ] KVM_SET_USER_MEMORY_REGION
 - [x] ~~KVM_GET_VCPU_MMAP_SIZE~~
 - [ ] KVM_GET_REGS
@@ -45,19 +45,16 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_id_op_version~~
 - [x] ~~mv_handle_op_open_handle~~
 - [x] ~~mv_handle_op_close_handle~~
-- [ ] (rianquinn) mv_pp_op_get_shared_page_gpa
-- [ ] (rianquinn) mv_pp_op_set_shared_page_gpa
-- [ ] mv_vm_op_create_vm
+- [ ] mv_pp_op_get_shared_page_gpa
+- [ ] mv_pp_op_set_shared_page_gpa
+- [x] ~~mv_vm_op_create_vm~~
 - [ ] mv_vm_op_mmio_map
 - [ ] mv_vm_op_mmio_unmap
-- [ ] mv_vp_op_create_vp
-- [ ] mv_vs_op_create_vs
-- [ ] mv_vs_op_reg_get
-- [ ] mv_vs_op_reg_set
+- [x] ~~mv_vp_op_create_vp~~
+- [x] ~~mv_vs_op_create_vs~~
 - [ ] mv_vs_op_reg_get_list
 - [ ] mv_vs_op_reg_set_list
 - [ ] mv_vs_op_run
-- [ ] mv_vs_op_gva_to_gla
 - [ ] mv_vs_op_gla_to_gpa
 
 **SHIM_INIT:** <br>
@@ -144,8 +141,9 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_pp_op_cpuid_get_supported
 - [ ] mv_pp_op_cpuid_get_emulated
 - [ ] mv_id_op_has_capability
-- [ ] mv_vs_op_gla_to_gpa
 - [ ] mv_vs_op_interrupt
+- [ ] mv_vs_op_reg_get
+- [ ] mv_vs_op_reg_set
 - [ ] mv_vs_op_msr_get_list
 - [ ] mv_vs_op_msr_set_list
 - [ ] mv_vs_op_cpuid_get_list
