@@ -26,8 +26,8 @@ This will require that we verify that this works with regular KVM. Once that is 
 - [X] ~~KVM_CREATE_VCPU~~
 - [ ] KVM_SET_USER_MEMORY_REGION
 - [x] ~~KVM_GET_VCPU_MMAP_SIZE~~
-- [ ] KVM_GET_REGS
-- [ ] KVM_SET_REGS
+- [x] ~~KVM_GET_REGS
+- [x] ~~KVM_SET_REGS
 - [ ] KVM_GET_SREGS
 - [ ] KVM_SET_SREGS
 - [ ] KVM_RUN
@@ -45,17 +45,17 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_id_op_version~~
 - [x] ~~mv_handle_op_open_handle~~
 - [x] ~~mv_handle_op_close_handle~~
-- [ ] mv_pp_op_get_shared_page_gpa
-- [ ] mv_pp_op_set_shared_page_gpa
+- [x] ~~mv_pp_op_get_shared_page_gpa~~
+- [x] ~~mv_pp_op_set_shared_page_gpa~~
 - [x] ~~mv_vm_op_create_vm~~
 - [ ] mv_vm_op_mmio_map
 - [ ] mv_vm_op_mmio_unmap
 - [x] ~~mv_vp_op_create_vp~~
 - [x] ~~mv_vs_op_create_vs~~
-- [ ] mv_vs_op_reg_get_list
-- [ ] mv_vs_op_reg_set_list
+- [x] ~~mv_vs_op_reg_get_list~~
+- [x] ~~mv_vs_op_reg_set_list~~
 - [ ] mv_vs_op_run
-- [ ] mv_vs_op_gla_to_gpa
+- [x] ~~mv_vs_op_gla_to_gpa~~
 
 **SHIM_INIT:** <br>
 This will call mv_id_op_version and make sure the version is correct. If it is, it will call mv_handle_op_open_handle to get a handle. It will then, on each PP, call mv_pp_op_set_shared_page_gpa to set the GPA of the PP's shared page. This shared page will be used to pass non-register based arguments between MicroV and the shim. For example, mv_vs_op_run takes a structure, as there is more data than can git in the registers alone. The shared page is used for all of this.
