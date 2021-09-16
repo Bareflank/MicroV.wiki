@@ -49,7 +49,6 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_pp_op_set_shared_page_gpa~~
 - [x] ~~mv_vm_op_create_vm~~
 - [ ] mv_vm_op_mmio_map
-- [ ] mv_vm_op_mmio_unmap
 - [x] ~~mv_vp_op_create_vp~~
 - [x] ~~mv_vs_op_create_vs~~
 - [x] ~~mv_vs_op_reg_get_list~~
@@ -155,6 +154,7 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_vs_op_xsave_get_all
 - [ ] mv_vs_op_xsave_set_all
 - [ ] mv_pp_op_tsc_get_khz
+- [ ] mv_vm_op_mmio_unmap
 
 **KVM_GET_API_VERSION:** <br>
 This simply need to return a valid version number. Will need to pick a version that makes sense for rust-vmm and QEMU. Ideally it is the latest version of KVM.
