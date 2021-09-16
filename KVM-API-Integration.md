@@ -26,8 +26,8 @@ This will require that we verify that this works with regular KVM. Once that is 
 - [X] ~~KVM_CREATE_VCPU~~
 - [ ] KVM_SET_USER_MEMORY_REGION
 - [x] ~~KVM_GET_VCPU_MMAP_SIZE~~
-- [x] ~~KVM_GET_REGS
-- [x] ~~KVM_SET_REGS
+- [x] ~~KVM_GET_REGS~~
+- [x] ~~KVM_SET_REGS~~
 - [ ] KVM_GET_SREGS
 - [ ] KVM_SET_SREGS
 - [ ] KVM_RUN
