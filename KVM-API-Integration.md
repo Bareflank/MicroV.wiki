@@ -24,13 +24,13 @@ This will require that we verify that this works with regular KVM. Once that is 
 - [x] ~~SHMI_FINI~~
 - [x] ~~KVM_CREATE_VM~~
 - [X] ~~KVM_CREATE_VCPU~~
-- [ ] KVM_SET_USER_MEMORY_REGION
+- [x] ~~KVM_SET_USER_MEMORY_REGION~~
 - [x] ~~KVM_GET_VCPU_MMAP_SIZE~~
 - [x] ~~KVM_GET_REGS~~
 - [x] ~~KVM_SET_REGS~~
-- [ ] KVM_GET_SREGS
-- [ ] KVM_SET_SREGS
-- [ ] KVM_RUN
+- [x] ~~KVM_GET_SREGS~~
+- [x] ~~KVM_SET_SREGS~~
+- [x] ~~KVM_RUN~~
 
 When userspace calls an IOCTL, it will end up in the entry.c code in the shim driver. The entry.c code will call the appropriate dispatch_xxx function. These dispatch functions DO NOT IMPLEMENT the hypercall. All they do is execute copy_to_user, copy_from_user to/from a struct on the stack and then call the appropriate handle_xxx function in the shim's src directory. For an example of the copy functions, see the following:
 https://elixir.bootlin.com/linux/v5.13-rc7/source/virt/kvm/kvm_main.c#L3504
@@ -48,12 +48,12 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_pp_op_get_shared_page_gpa~~
 - [x] ~~mv_pp_op_set_shared_page_gpa~~
 - [x] ~~mv_vm_op_create_vm~~
-- [ ] mv_vm_op_mmio_map
+- [x] ~~mv_vm_op_mmio_map~~
 - [x] ~~mv_vp_op_create_vp~~
 - [x] ~~mv_vs_op_create_vs~~
 - [x] ~~mv_vs_op_reg_get_list~~
 - [x] ~~mv_vs_op_reg_set_list~~
-- [ ] mv_vs_op_run
+- [x] ~~mv_vs_op_run~~
 - [x] ~~mv_vs_op_gla_to_gpa~~
 
 **SHIM_INIT:** <br>
