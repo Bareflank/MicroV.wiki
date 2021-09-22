@@ -133,6 +133,12 @@ For KVM_RUN, we will need the following exit reasons implemented:
 - [ ] TBD
 
 From a MicroV point of view, we will need the following ABIs defined and implemented:
+- [ ] control register emulation
+- [ ] msr emulation
+- [ ] cpuid emulation
+- [ ] proper io emulation
+- [ ] proper mmio emulation
+- [ ] interrupt management
 - [ ] mv_pp_op_msr_get_supported
 - [ ] mv_pp_op_msr_get_permissable
 - [ ] mv_pp_op_cpuid_get_supported
