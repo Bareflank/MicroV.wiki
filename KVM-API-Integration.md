@@ -49,8 +49,11 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_pp_op_set_shared_page_gpa~~
 - [x] ~~mv_vm_op_create_vm~~
 - [x] ~~mv_vm_op_mmio_map~~
+- [x] ~~mv_vm_op_mmio_unmap~~
 - [x] ~~mv_vp_op_create_vp~~
 - [x] ~~mv_vs_op_create_vs~~
+- [x] ~~mv_vs_op_reg_get~~
+- [x] ~~mv_vs_op_reg_set~~
 - [x] ~~mv_vs_op_reg_get_list~~
 - [x] ~~mv_vs_op_reg_set_list~~
 - [x] ~~mv_vs_op_run~~
@@ -121,10 +124,6 @@ Like step one, this will not include guest SMP support. Since QEMU will be handl
 - [ ] KVM_SET_DEBUGREGS
 - [ ] KVM_GET_MP_STATE
 - [ ] KVM_SET_MP_STATE
-- [ ] KVM_GET_XSAVE
-- [ ] KVM_SET_XSAVE
-- [ ] KVM_GET_XCRS
-- [ ] KVM_SET_XCRS
 - [ ] KVM_GET_SUPPORTED_CPUID
 - [ ] KVM_GET_TSC_KHZ
 - [ ] KVM_GET_ONE_REG
@@ -139,22 +138,14 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_pp_op_msr_get_permissable
 - [ ] mv_pp_op_cpuid_get_supported
 - [ ] mv_pp_op_cpuid_get_emulated
-- [ ] mv_id_op_has_capability
 - [ ] mv_vs_op_interrupt
-- [ ] mv_vs_op_reg_get
-- [ ] mv_vs_op_reg_set
 - [ ] mv_vs_op_msr_get_list
 - [ ] mv_vs_op_msr_set_list
 - [ ] mv_vs_op_cpuid_get_list
 - [ ] mv_vs_op_cpuid_set_list
 - [ ] mv_vs_op_fpu_get_all
 - [ ] mv_vs_op_fpu_set_all
-- [ ] mv_vs_op_mp_state_get
-- [ ] mv_vs_op_mp_state_set
-- [ ] mv_vs_op_xsave_get_all
-- [ ] mv_vs_op_xsave_set_all
 - [ ] mv_pp_op_tsc_get_khz
-- [ ] mv_vm_op_mmio_unmap
 
 **KVM_GET_API_VERSION:** <br>
 This simply need to return a valid version number. Will need to pick a version that makes sense for rust-vmm and QEMU. Ideally it is the latest version of KVM.
