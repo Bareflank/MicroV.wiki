@@ -38,8 +38,7 @@ https://elixir.bootlin.com/linux/v5.13-rc7/source/virt/kvm/kvm_main.c#L3504
 The handle_ function actually implement the KVM IOCTL. The handle_ functions CANNOT CALL LINUX APIS. This code is designed to be common between all operating systems. If a Linux API is needed, it should use a platform_xxx function to do it. If a platform_xxx function is missing, please reach out over slack with what you think should be added. We will need to work together to determine what the API should look like to ensure it will work with other operating systems. In general, the handle_xxx functions will be making the actual calls to mv_xxx hypercalls, implementing KVM IOCTLs that are shim only (meaning there are no hypercalls to make), and handling KVM to MicroV ABI conversions as needed.
 
 For KVM_RUN, we will need the following exit reasons implemented:
-- [ ] KVM_EXIT_IO
-- [ ] KVM_EXIT_SHUTDOWN
+- [x] ~~KVM_EXIT_IO~~
 
 From a MicroV point of view, we will need the following ABIs defined and implemented:
 - [x] ~~mv_id_op_version~~
