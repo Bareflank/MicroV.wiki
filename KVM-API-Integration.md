@@ -106,48 +106,56 @@ The second step will be to get QEMU working without the need for MicroV to handl
 https://github.com/qemu/qemu
 
 Like step one, this will not include guest SMP support. Since QEMU will be handling guest interrupts and LAPIC, IOAPIC, PIC and PIT emulation, the gust will be slower than we would like, but this demo will provide the ability to run a full Linux Ubuntu 18.04/20.04 VM. This demo will include the ability to run a guest VM on any root VP, including root VP migration (meaning the root OS can move the guest VM from one root VP to another). The following additional IOCTLs will need to be implemented:
+
+Startup:
 - [ ] KVM_GET_API_VERSION
+- [ ] KVM_CHECK_EXTENSION
 - [ ] KVM_GET_MSR_INDEX_LIST
 - [ ] KVM_GET_MSR_FEATURE_INDEX_LIST
-- [ ] KVM_CHECK_EXTENSION
-- [ ] KVM_TRANSLATE
-- [ ] KVM_INTERRUPT
+- [ ] KVM_GET_SUPPORTED_CPUID
+- [ ] KVM_GET_EMULATED_CPUID
 - [ ] KVM_GET_MSRS
 - [ ] KVM_SET_MSRS
 - [ ] KVM_SET_CPUID
 - [ ] KVM_GET_CPUID2
 - [ ] KVM_SET_CPUID2
+
+The Rest:
+- [ ] KVM_TRANSLATE
+- [ ] KVM_INTERRUPT
 - [ ] KVM_GET_FPU
 - [ ] KVM_SET_FPU
 - [ ] KVM_GET_DEBUGREGS
 - [ ] KVM_SET_DEBUGREGS
 - [ ] KVM_GET_MP_STATE
 - [ ] KVM_SET_MP_STATE
-- [ ] KVM_GET_SUPPORTED_CPUID
 - [ ] KVM_GET_TSC_KHZ
 - [ ] KVM_GET_ONE_REG
 - [ ] KVM_SET_ONE_REG
-- [ ] KVM_GET_EMULATED_CPUID
 
 For KVM_RUN, we will need the following exit reasons implemented:
 - [ ] TBD
 
 From a MicroV point of view, we will need the following ABIs defined and implemented:
+
+Startup:
+- [ ] mv_pp_op_msr_get_supported
+- [ ] mv_pp_op_msr_get_permissable
+- [ ] mv_pp_op_cpuid_get_supported
+- [ ] mv_pp_op_cpuid_get_emulated
+- [ ] mv_vs_op_msr_get_list
+- [ ] mv_vs_op_msr_set_list
+- [ ] mv_vs_op_cpuid_get_list
+- [ ] mv_vs_op_cpuid_set_list
+
+The Rest:
 - [ ] control register emulation
 - [ ] msr emulation
 - [ ] cpuid emulation
 - [ ] proper io emulation
 - [ ] proper mmio emulation
 - [ ] interrupt management
-- [ ] mv_pp_op_msr_get_supported
-- [ ] mv_pp_op_msr_get_permissable
-- [ ] mv_pp_op_cpuid_get_supported
-- [ ] mv_pp_op_cpuid_get_emulated
 - [ ] mv_vs_op_interrupt
-- [ ] mv_vs_op_msr_get_list
-- [ ] mv_vs_op_msr_set_list
-- [ ] mv_vs_op_cpuid_get_list
-- [ ] mv_vs_op_cpuid_set_list
 - [ ] mv_vs_op_fpu_get_all
 - [ ] mv_vs_op_fpu_set_all
 - [ ] mv_pp_op_tsc_get_khz
