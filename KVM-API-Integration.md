@@ -107,134 +107,266 @@ https://github.com/qemu/qemu
 
 Like step one, this will not include guest SMP support. Since QEMU will be handling guest interrupts and LAPIC, IOAPIC, PIC and PIT emulation, the gust will be slower than we would like, but this demo will provide the ability to run a full Linux Ubuntu 18.04/20.04 VM. This demo will include the ability to run a guest VM on any root VP, including root VP migration (meaning the root OS can move the guest VM from one root VP to another). The following additional IOCTLs will need to be implemented:
 
-Startup:
 - [ ] KVM_GET_API_VERSION
 - [ ] KVM_CHECK_EXTENSION
 - [ ] KVM_GET_MSR_INDEX_LIST
-- [ ] KVM_GET_MSR_FEATURE_INDEX_LIST
+- [ ] KVM_SET_TSS_ADDR
+- [ ] KVM_IOEVENTFD
 - [ ] KVM_GET_SUPPORTED_CPUID
-- [ ] KVM_GET_EMULATED_CPUID
-- [ ] KVM_GET_MSRS
-- [ ] KVM_SET_MSRS
-- [ ] KVM_SET_CPUID
-- [ ] KVM_GET_CPUID2
-- [ ] KVM_SET_CPUID2
-
-The Rest:
-- [ ] KVM_TRANSLATE
-- [ ] KVM_INTERRUPT
-- [ ] KVM_GET_FPU
-- [ ] KVM_SET_FPU
-- [ ] KVM_GET_DEBUGREGS
-- [ ] KVM_SET_DEBUGREGS
-- [ ] KVM_GET_MP_STATE
-- [ ] KVM_SET_MP_STATE
+- [ ] KVM_X86_GET_MCE_CAP_SUPPORTED
 - [ ] KVM_GET_TSC_KHZ
-- [ ] KVM_GET_ONE_REG
-- [ ] KVM_SET_ONE_REG
+- [ ] KVM_X86_SETUP_MCE
+- [ ] KVM_SET_CPUID2
+- [ ] KVM_SET_MSRS
+- [ ] KVM_SET_SIGNAL_MASK
+- [ ] KVM_GET_CLOCK
+- [ ] KVM_SET_FPU
+- [ ] KVM_SET_MP_STATE
+- [ ] KVM_GET_MP_STATE
+- [ ] KVM_GET_FPU
+- [ ] KVM_GET_MSRS
+- [ ] KVM_SET_CLOCK
+- [ ] KVM_INTERRUPT
+
+For KVM_CHECK_EXTENSION, we will need the following implemented:
+- [ ] KVM_CAP_EXT_CPUID: return 1
+- [ ] KVM_CAP_NR_VCPUS: return mv_pp_op_online_pps()
+- [ ] KVM_CAP_NR_MEMSLOTS: return MICROV_MAX_SLOTS
+- [ ] KVM_CAP_GET_TSC_KHZ: return 1
+- [ ] KVM_CAP_MAX_VCPUS: return MICROV_MAX_VCPUS
+- [ ] KVM_CAP_MAX_VCPU_ID: return INT16_MAX
+- [ ] KVM_CAP_TSC_DEADLINE_TIMER: return 1
+- [ ] KVM_CAP_USER_MEMORY: return 1
+- [ ] KVM_CAP_DESTROY_MEMORY_REGION_WORKS: return 1
+- [ ] KVM_CAP_JOIN_MEMORY_REGIONS_WORKS: return 1
+- [ ] KVM_CAP_SET_TSS_ADDR: return 1
+- [ ] KVM_CAP_MP_STATE: return 1
+- [ ] KVM_CAP_MCE: return MICROV_MAX_MCE_BANKS=32
 
 For KVM_RUN, we will need the following exit reasons implemented:
-- [ ] TBD
+- [ ] KVM_EXIT_MMIO 
+- [ ] KVM_EXIT_SYSTEM_EVENT  
 
 From a MicroV point of view, we will need the following ABIs defined and implemented:
 
-Startup:
 - [ ] mv_pp_op_msr_get_supported
-- [ ] mv_pp_op_msr_get_permissable
 - [ ] mv_pp_op_cpuid_get_supported
-- [ ] mv_pp_op_cpuid_get_emulated
+- [ ] mv_pp_op_tsc_get_khz
+- [ ] mv_vs_op_msr_get
+- [ ] mv_vs_op_msr_set
 - [ ] mv_vs_op_msr_get_list
 - [ ] mv_vs_op_msr_set_list
+- [ ] mv_vs_op_cpuid_get
+- [ ] mv_vs_op_cpuid_set
 - [ ] mv_vs_op_cpuid_get_list
 - [ ] mv_vs_op_cpuid_set_list
+- [ ] mv_vs_op_fpu_get
+- [ ] mv_vs_op_fpu_set
+- [ ] mv_vs_op_mp_state_get
+- [ ] mv_vs_op_mp_state_set
+- [ ] mv_vs_op_clock_get
+- [ ] mv_vs_op_clock_set
+- [ ] mv_vs_op_interrupt
 
-The Rest:
+In addition, MicroV will need to add support for the following additional features: 
+
+- [ ] vm switch support
 - [ ] control register emulation
 - [ ] msr emulation
 - [ ] cpuid emulation
 - [ ] proper io emulation
 - [ ] proper mmio emulation
 - [ ] interrupt management
-- [ ] mv_vs_op_interrupt
-- [ ] mv_vs_op_fpu_get_all
-- [ ] mv_vs_op_fpu_set_all
-- [ ] mv_pp_op_tsc_get_khz
+- [ ] clock support
 
 **KVM_GET_API_VERSION:** <br>
-This simply need to return a valid version number. Will need to pick a version that makes sense for rust-vmm and QEMU. Ideally it is the latest version of KVM.
-
-**KVM_GET_MSR_INDEX_LIST:** <br>
-Calls mv_pp_op_msr_get_supported. Will need to translate between MicroV and KVM as these ABIs will not be the same. KVM uses a list which could be larger than a page, while MicroV uses an MSR bitmap style ABI to fit everything into a single page.
-
-**KVM_GET_MSR_FEATURE_INDEX_LIST:** <br>
-Calls mv_pp_op_msr_get_permissable. Will need to translate between MicroV and KVM as these ABIs will not be the same. KVM uses a list which could be larger than a page, while MicroV uses an MSR bitmap style ABI to fit everything into a single page.
+Shim Only: Return whatever KVM currently returns. 
 
 **KVM_CHECK_EXTENSION:** <br>
-Calls mv_id_op_has_capability. Some of the capabilities will just be enabled by the shim driver without having to call MicroV as the ABI will just be there. But if there are ABIs that are optional for MicroV, the shim can call mv_id_op_has_capability and relay the information to userspace as needed.
+Shim Only: Return non-supported for everything except the for the extensions listed above. 
 
-**KVM_TRANSLATE:** <br>
-Calls mv_vs_op_gla_to_gpa. MicroV uses registers only for this, so the shim will have to translate from MicroV registers to the kvm_translation struct. It should be noted here that KVM's docs say "virtual" address, but the struct takes a linear address. Since the API does not include a segment register, it has to be a GLA to GPA conversion as you cannot convert a virtual address to a physical address without knowing what segment you want to use. Someone clearly figured this out when they updated the kvm_translation struct, but nobody updated the documentation. KVM in this case is just assuming that a virtual address is the same thing as a linear address, and they are not. Virtual address uses segmentation while linear addresses use paging. It just so happens that on most systems, the segment's base address for CS, SS and DS is set to 0, so the virtual address and linear address appear the same.
+**KVM_GET_MSR_INDEX_LIST:** <br>
+Call mv_pp_op_msr_get_supported and translate as needed. 
 
-**KVM_INTERRUPT:** <br>
-Calls mv_vs_op_interrupt
+**KVM_SET_TSS_ADDR:** <br>
+Call mv_vs_op_reg_set for mv_reg_t_tr_base
 
-**KVM_GET_MSRS:** <br>
-Calls mv_vs_op_msr_get_list
+**KVM_IOEVENTFD:** <br>
+Shim Only: This is probably the most complicated modification to the shim that is needed for step 2. The notes about how it works can be seen in the following link: https://patchwork.kernel.org/project/kvm/patch/1251028605-31977-23-git-send-email-avi@redhat.com/
 
-**KVM_SET_MSRS:** <br>
-Calls mv_vs_op_msr_set_list
+This is a VM IOCTL, not a VCPU IOCTL. Thankfully, we store the VM associated with a VCPU in the shim_vcpu_t, so when an exit occurs, we can get to the VM object to support the proper execution of this API. One thing that is not clear how KVM handles the performance of this API. Specifically, it seems KVM is likely storing a list, and must parse at O(N) to determine which event needs to be triggered. If this is true, we will need a static array in the shim_vm_t of kvm_ioeventfd structs (size MICROV_MAX_IOEVENTFDS which will need to be added to the CMake config), and then we would just loop through it on every IO/MMIO exit to determine if there is an event to trigger. This seems terrible because it would add a O(N) search to every PIO/MMIO exit, so research into how this might be handled by KVM should be done. Either way, there is nothing to do on the MicroV side of things to support this. 
 
-**KVM_GET_CPUID2:** <br>
-Calls mv_vs_op_cpuid_get_list
-
-**KVM_SET_CPUID:** <br>
-**KVM_SET_CPUID2:** <br>
-Calls mv_vs_op_cpuid_set_list
-
-**KVM_GET_FPU:** <br>
-Calls mv_vs_op_fpu_get_all
-
-**KVM_SET_FPU:** <br>
-Calls mv_vs_op_fpu_set_all
-
-**KVM_GET_DEBUGREGS:** <br>
-Calls mv_vs_op_reg_get_debug
-
-**KVM_SET_DEBUGREGS:** <br>
-Calls mv_vs_op_reg_set_debug
-
-**KVM_GET_MP_STATE:** <br>
-Calls mv_vs_op_mp_state_get
-
-**KVM_SET_MP_STATE:** <br>
-Calls mv_vs_op_mp_state_set
-
-**KVM_GET_XSAVE:** <br>
-Calls mv_vs_op_xsave_get_all
-
-**KVM_SET_XSAVE:** <br>
-Calls mv_vs_op_xsave_set_all
-
-**KVM_GET_XCRS:** <br>
-Calls mv_vs_op_reg_get, asking for XCR0
-
-**KVM_SET_XCRS:** <br>
-Calls mv_vs_op_reg_set, asking for XCR0
+Also, userspace will likely be "waiting" on the event in a thread, so our integration tests will need some thread logic to support the proper testing of this. 
 
 **KVM_GET_SUPPORTED_CPUID:** <br>
-Calls mv_pp_op_cpuid_get_supported
+Call mv_pp_op_cpuid_get_supported and translate as needed.
+
+**KVM_X86_GET_MCE_CAP_SUPPORTED:** <br>
+Shim Only: QEMU requires that the APIs exist, but in general, we simply need to fake QEMU into thinking this is actually doing something when it is not. Actual MCE support can be added in the future. 
 
 **KVM_GET_TSC_KHZ:** <br>
-Calls mv_pp_op_tsc_get_khz
+Call mv_pp_op_tsc_get_khz
 
-**KVM_GET_ONE_REG:** <br>
-Calls mv_vs_op_reg_get
+**KVM_X86_SETUP_MCE:** <br>
+Shim Only: QEMU requires that the APIs exist, but in general, we simply need to fake QEMU into thinking this is actually doing something when it is not. Actual MCE support can be added in the future. 
 
-**KVM_SET_ONE_REG:** <br>
-Calls mv_vs_op_reg_set
+**KVM_SET_CPUID2:** <br>
+Call mv_vs_op_cpuid_set
 
-**KVM_GET_EMULATED_CPUID:** <br>
-Calls mv_pp_op_cpuid_get_emulated
+**KVM_SET_MSRS:** <br>
+Call mv_vs_op_msr_set_list
+
+**KVM_SET_SIGNAL_MASK:** <br>
+Shim Only: TBD
+
+**KVM_GET_CLOCK:** <br>
+Call mv_vs_op_clock_get
+
+**KVM_SET_FPU:** <br>
+mv_vs_op_fpu_set
+
+**KVM_SET_MP_STATE:** <br>
+mv_vs_op_mp_state_set
+
+**KVM_GET_MP_STATE:** <br>
+mv_vs_op_mp_state_get
+
+**KVM_GET_FPU:** <br>
+mv_vs_op_fpu_get
+
+**KVM_GET_MSRS:** <br>
+Call mv_vs_op_msr_get_list
+
+**KVM_SET_CLOCK:** <br>
+Call mv_vs_op_clock_set
+
+**KVM_INTERRUPT:** <br>
+Call mv_vs_op_interrupt
+
+**mv_pp_op_msr_get_supported:** <br>
+This calls pp_pool.msrs_get_supported(), which needs to be given an RDL so that it can return the results. In general, this should only return the MSRs defined in AMD's VMCB (for both Intel and AMD), as well as the APIC BASE. If others are needed the can be added, but support for these MSRs will have to be added to the VS using the emulated_msrs_t. 
+
+**mv_pp_op_cpuid_get_supported:** <br>
+This calls pp_pool.cpuid_get_supported(), which needs to be given an CDL so that it can return the results. Which bits should be enabled in CPUID is currently in Boxy (do not use MicroV/mono for this as it supports features we want to add in step 4). 
+
+**mv_pp_op_tsc_get_khz:** <br>
+The first thing to do is ensure that an invariant TSC is supported. This is CPUID code that must be added to the PP init logic, which means that the PP init code will need to be modified to return an error code (don't forget to add a bsl::finally to release() on error). Other CPUID checks can be added here too. 
+
+This calls pp_pool.tsc_get(). The code for getting the TSC frequency can be found in Boxy. It is a combination of CPUID (0x15 and 0x16), an MSR and some custom CPUID leaves from VMWare. We need to be able to support VMWare. To do this, we can use CPUID, and if the 0x40000XXX returns a proper frequency and we are actually on VMWare, we can return the frequency reported by VMWare. The rest of the frequency information can be found in CPUID or some MSRs (sadly, on Intel, this information is all over the place). There are a couple of CPUs that need this frequency information hardcoded into the kernel. See the Linux kernel which which ones, as CPUID reports 0, and so do the MSRs, but the TSC is invariant. This is a bug with Intel on that one. 
+
+As for mv_pp_op_tsc_set_khz, which we do not need right now, but might want in the future, this is only needed for migration when going from a fast CPU to a slower CPU. In this case, you can use TSC scaling, which allows you to set the CPU frequency to something slow that what hardware reports. 
+
+**mv_vs_op_msr_get:** <br>
+**mv_vs_op_msr_set:** <br>
+**mv_vs_op_msr_get_list:** <br>
+**mv_vs_op_msr_set_list:** <br>
+All four of these simply make there way from the dispatch logic to the vs_t. See the RDL code in the dispatch helpers, and the VS dispatch logic on how to sanitize the hypercall before handling this. The dispatch logic should have an infinitely wide contract and handle all possible inputs, good and bad before the vs_t ever gets called. The vs_t should declare all assumptions using narrow contracts, and make them as tight as possible to ensure that any mistakes in the dispatch logic are caught while debugging.
+
+MSRs that are defined in AMD's VMCB are handled by the Microkernel, and so calls to the microkernel can be made to get/set these values. The APIC BASE needs to go to the emulated_lapic_t for set/get. All other MSRs that might be needed would go to the emulated_msrs_t, where the MSR would be stored. 
+
+Any MSR that is not on this list either needs to be added, or it needs to inject a GPF. If any other MSRs are needed, it is possible that we simply need to add them to the emulated_msrs_t, but do nothing with them. Meaning, just because the VM needs the MSR does not mean that we need to support the features that the MSR is asking for. Instead, we can just allow the VM to read/write to the MSR, and throw an error if it configures a bit that we know would have to be supported by the VMM. In other cases, the VM might actually need support, and the VMM will have to handle it. With Boxy, the only MSRs where the feature MSRs, which we made sure nothing was turned on that we needed to handle, and some PERF MSRs that can be faked as they are not supported, so there really were no MSRs that had to be supported. To get this to work however, we had a custom kernel with most features removed from the kernel, which we cannot do as we need to support Ubuntu 20.04, so it is possible that some MSRs will have to be added. 
+
+NOTE: Any MSR that does not throw a GPF must be added to the supported list in the PP found above. 
+
+**mv_vs_op_cpuid_get:** <br>
+**mv_vs_op_cpuid_set:** <br>
+**mv_vs_op_cpuid_get_list:** <br>
+**mv_vs_op_cpuid_set_list:** <br>
+All four of these simply make there way from the dispatch logic to the vs_t. See the RDL code in the dispatch helpers, and the VS dispatch logic on how to sanitize the hypercall before handling this. The dispatch logic should have an infinitely wide contract and handle all possible inputs, good and bad before the vs_t ever gets called. The vs_t should declare all assumptions using narrow contracts, and make them as tight as possible to ensure that any mistakes in the dispatch logic are caught while debugging.
+
+The CPUID bits that need to be supported can be found in Boxy. Do not use MicroV/mono for this as features like AVX that we want to support in Step 4 are used in Mono already. Boxy has the more minimal feature set defined. 
+
+get()/get_list() simply return whatever the guest would see. Meaning, if the guest ran CPUID, the value that the vs_t would return is what is returned here, just using a mv_cdl_entry_t and mv_cdl_t. 
+
+set()/set_list() allow userspace to change which features are supported. If the call attempts to enabled a bit, an error must be returned as this is not supported by either MicroV or KVM. You can only disable bits. If a bit is disabled, it is possible that we might have to change some inner workings of MicroV, although at the moment, none come to mind. 
+
+NOTE: Any CPUID feature that does not return 0 must be added to the supported list in the PP found above. 
+
+**mv_vs_op_fpu_get:** <br>
+**mv_vs_op_fpu_set:** <br>
+This just calls vs_pool.fpu_get(), vs_pool.fpu_set(). There is also no reason not to implement the XSAVE part of this as well as it is basically the same thing. The idea with these is to just copy the state save area, and return what mode the vs_t is in so that userspace knows how to parse the shared page. 
+
+Code to the PP will have to be added to ensure that XSAVE support is provided, and that the size of the XSAVE region is smaller than a page. The hypercall ABI will be future proof, allowing you to ask for more than one page if needed, but in general, XSAVE will likely alway be a single page. 
+
+**mv_vs_op_mp_state_get:** <br>
+**mv_vs_op_mp_state_set:** <br>
+This just calls vs_pool.mp_state_get(), vs_pool.mp_state_set(). For now, this state doesn't do anything in the vs_t as SMP support has not been added, but in the future it will be needed. 
+
+For the Root VM, the MP state will be used to handle INIT/SIPI when booting from UEFI. See the INIT/SIPI logic in Bareflank 2.1 for more details, although note that the INIT state is already loaded when creating a vs_t, something that Bareflank 2.1 did not do, so that logic already there. 
+
+**mv_vs_op_clock_get:** <br>
+**mv_vs_op_clock_set:** <br>
+Ok, so these are not going to be fun. See the following code for this:
+https://github.com/Bareflank/boxy/blob/master/bfvmm/src/hve/arch/intel_x64/virt/vclock.cpp#L57
+
+There is also code here that QEMU will be doing that might help make sense of this:
+https://github.com/Bareflank/boxy/blob/master/bfexec/src/main.cpp#L125
+
+The issue here is that MicroV (as well as KVM), have no idea what the wallclock is. Meaning, they do not know what time it is. They can read the TSC however. So, to keep track of time, we need a way to pair the current time (like 5:30pm), with the current TSC value. The wallclock however has NS resolution, so we have to be really quick. In other words, you read the wallclock, and then read the TSC value. In Boxy, we had to do this a couple of times to ensure that we were not interrupted. In the Shim, we can simply turn preemption off while we do this, so that loop is not needed.
+
+Once you have a wallclock and TSC value, you can now keep track of time. When the vs_t is created, we need to simply read the TSC value, and set the wallclock to 0 NS from EPOC. If someone asks for the time using clock_get(), we need to take the current TSC, and calculate the difference between the TSC when the wallclock was set, and now. The total number of ticks in the TSC can be used to calculate how many NS have passed because we require an invariant TSC. 
+
+So the basic idea here is:
+- On init, set wallclock to 0 NS, current TSC
+- On clock_set(), set the wallclock to NS,TSC provided by the call to clock_set(). 
+- On clock_get(), current TSC - TSC when the wallclock was set == ticks that have occurred since the wallclock was set. Use the TSC frequency to calculate the number of NS that have occurred since the wallclock was set. wallclock NS + the NS we just calculated == current time in NS. 
+
+Oh... but it gets more complicated than this. The entire reason that bsl::safe_integral was added was because of these calculations. Because the wallclock is in NS, the TSC calculations from TSC to NS will overflow a 64bit integer. The link provided above has all of the details on how to do this math without running into this overflow. Read it, learn it, understand it well. 
+
+Finally, there are issues with how Sleep/Resume is handled in the Root VM. When you put a computer to sleep, the RDTSC value is reset to 0. The guest however has not been put to sleep, and instead it has been paused. This is that the TSC Offset is for. When you wake from sleep/resume, you basically set the wallclock again. The problem is, the TSC value will have gone backwards in time. If the guest were to read the TSC, it would see this and panic (literally, the Linux kernel will panic). We have two options, we could trap RDTSC and adjust the result, or we can use the TSC Offset. The offset allows us to add a positive/negative value to the existing TSC so that if the guest expects the TSC to be larger than it actually is, we can make this correction without having to trap. Since we currently do not support sleep/resume, this is a non-issue until after Step 4. Just shut the VM down on sleep/resume or other events.
+
+**mv_vs_op_inject_exception:** <br>
+**mv_vs_op_queue_interrupt:** <br>
+These allow us to inject an exception or queue an interrupt in a vs_t. Exceptions cannot be masked, so we always "inject" them, meaning the guest will see the exception on the entry right away. External interrupts can be masked, which means that they need to be queued until an "interrupt window" is open. How this is handled on Intel vs AMD is totally different. On Intel, you wait for an interrupt window and then inject like you would an exception. On AMD, you add a virtual interrupt. AMD's approach would seem better on paper at first, but it is not. The problem with AMD's approach is there is no simple means to know when the next interrupt needs to be injected. On Intel, you leave the VMExit on interrupt window open. When you inject an interrupt, the window is closed, so the processor is free to handle the interrupt as needed without a VMExit occurring. Once the OS executes an IRET, the window is open again, and you get a VMExit. You can then check your queue, and repeat. On AMD, there is no VMExit on interrupt window exit (sort of), so the idea was you would trap on IRET to know when you can inject again. There are a ton of issues with this. The trap on IRET traps BEFORE the IRET completes, which means you need to single step IRET before the window is actually open. This single step is non-trivial as you have to emulate all sorts of horrible edge cases, some of which likely are impossible to handle properly. Trapping on IRET is also not supported with SEV. To deal with this, we can use the VIRQ VMExit to simulate the VMExit on open window. What you do is queue a vector (any vector and might as pick a fake one). Just before this vector would be injected you get a VMExit. From there, you can use eventinj to inject the vector you actually want to inject, leaning the VIRQ programmed with garbage. This will cause a trap the next time the window is open, and from there you can check your queue just like with Intel. In other words, you use the VIRQ fields solely to ensure that you get a VIRQ VMExit so that you can use it like an interrupt window VMExit on Intel. 
+
+**vm switch support:** <br>
+Any state that is managed by MicroV needs to be swapped when a VM switch occurs. Meaning, if we go from guest to root, or root to guest, we need to swap this state. 
+
+We will need to add DR0-3 and CR8 to the microkernel's state so that they are handled properly without the extra overhead of a syscall. This will also ensure that there are no issues with a guest VM messing around with what these values are while the VMM is running. 
+
+So this just leaves MSRs and XSAVE. There are APIs for getting/setting these already, and XSAVE can be run from userspace. 
+
+**control register emulation:** <br>
+Issues with the control registers include:
+- On Intel only, CR4.VMXE being disabled. The Microkernel already prevents this. 
+- The cache disable and write through bits being set. Again, the Microkernel already prevents this from happening. 
+- On Intel only, the PE/PG not being able to be cleared when unrestricted mode is enabled. This is also, already handled by the microkernel. 
+- Switching from 64bit mode and properly handling EFER. This is not handled by the Microkernel as it has no means to do this. The code for doing this can be seen here:
+
+https://github.com/Bareflank/hypervisor/blob/d2203d8fa44339e1c7dd0ce8264f5248b43a7648/bfvmm/src/hve/arch/intel_x64/vmexit/control_register.cpp#L178
+
+**msr emulation:** <br>
+Any MSR defined in the VMCB is handled by the Microkernel. APIC BASE needs to be in the emulated_lapic_t, so that just leaves any MSR that we need to support that is not in this list. Most MSRs we can just give the VM a GPF. Remember that the OS will look for MSR support by read an MSR and waiting for a GPF. So if we do not send a GPF, the OS will think the MSR is supported. Some MSRs, the guest will expect that the MSR actually exists and works. In these cases, we will need to have MSR registers in the emulated_msrs_t so that guest can read/write them. Most of the time, that is all we need to do. Just save anything that is set(), and return on get(). It is possible that setting an emulated MSR should change how MicroV works, or in more rare cases, the MSR will actually have to be written to hardware. 
+
+An example of changing how the hardware works or is configured wasn't an issue with Boxy, but it might be with QEMU as we need to handle Windows, and Windows might need more MSRs that we have not seen. 
+
+Loading an MSR into hardware is unlikely. Boxy and MicroV/mono has a bunch of this that it had to do because MSRs like LSTAR were not used by the hypervisor. This is not the case with the Microkernel, so these MSRs are already handled on every VMExit anyways. 
+
+In general, it is expected that there is nothing to do there, other than if an MSR is needed, add it to the emulated_msrs_t, and allow the guest to get()/set() it. 
+
+**cpuid emulation:** <br>
+The emulated_cpuid_t needs to handle CPUID based on how the APIs need to function. In general, the Boxy code here what we need with one minor difference. 
+https://github.com/Bareflank/boxy/blob/master/bfvmm/src/hve/arch/intel_x64/emulation/cpuid.cpp#L79
+
+The difference is, this code was hardcoded, and instead, we need to store the feature bits and return them so the APIs can turn off feature bits that QEMU does not want to support. 
+
+**proper io emulation:** <br>
+We need to handle IN and INS/OUTS. Note that for the guest VM, we do not actually read a Port. We simply tell QEMU. 
+
+**proper mmio emulation:** <br>
+We need to implement support for flags. Otherwise QEMU will have no way of trapping on memory regions for devices it is emulating. We also need to test overlapping memory in the integration tests. 
+
+**interrupt management:** <br>
+We need to add an interrupt queue to the vs_t and trap on external interrupts. All external interrupts can be injected directly into the root, as we know that the window will be open. But QEMU will want to inject interrupts and exceptions into the guest VM, and so a queue will be needed to ensure that is possible. In general, this code is really simple. 
+
+**clock support:** <br>
+Each vs_t will need an emulated_clock_t, so that it can track time. See the above for more details on this. 
+
+**vp migration:** <br>
+
+Still not sure if this is working perfect. Issues have been seen, but they may have been issues with compilation, and not migration (meaning the hypervisor compiler weird as a simple recompile fixed the two issues that were seen, going from reproducing each time the code was run, to never reproducing again). 
+
+We will have to translate TSC values with the TSC offset. To handle this, the shim will have to set the wallclocks using the clock set ABI, which will have a feature for doing the initial TSC calculations. This will basically force each CPU to spin on the shared page. Once written to, each vs_t will read the TSC and recode the value. When a VS is migrated, it will have to look up what the TSC value is on the to/from PPs and adjust the TSC offset as needed so that the guest's view of the TSC is the same. This is needed because most CPUs have invariant TSCs, but they do not have stable TSCs, meaning their values are not the same on all cores, and there is no way for the OS to ensure that the TSC value is always the same and perfect without support for this from hardware. 
 
 # Step 3 (rust-vmm demo)
 The third step will be to get rust-vmm working. This will require MicroV to handle interrupts, meaning MicroV will have to emulate the LAPIC, IOAPIC, PIC and PIT.
@@ -249,7 +381,6 @@ The following additional IOCTLs will need to be implemented:
 - [ ] KVM_SET_GSI_ROUTING
 - [ ] KVM_GET_LAPIC
 - [ ] KVM_SET_LAPIC
-- [ ] KVM_IOEVENTFD
 - [ ] KVM_SIGNAL_MSI
 - [ ] KVM_CREATE_PIT2
 - [ ] KVM_GET_PIT2
@@ -282,23 +413,18 @@ There are some IOCTLs that we are not sure if they are needed. If they are, they
 - KVM_GET_DEVICE_ATTR
 - KVM_SET_DEVICE_ATTR
 - KVM_HAS_DEVICE_ATTR
-- KVM_SET_TSS_ADDR
 - KVM_SET_IDENTITY_MAP_ADDR
 
 IOCTLs that we believe are not needed are as follows. Again, if these are needed, they should be removed from this list and added to the lists above. Keep in mind that if they are needed, it is possible that we are not providing the right capabilities to software, and we might simply need to tweak the capabilities instead. Finally, some of these might be needed if we add support for nested virtualization, SEV/TDX, or VM migration.
 - KVM_GET_DIRTY_LOG
 - KVM_SET_SIGNAL_MASK
 - KVM_XEN_HVM_CONFIG
-- KVM_GET_CLOCK
-- KVM_SET_CLOCK
 - KVM_SET_BOOT_CPU_ID
 - KVM_SET_TSC_KHZ
 - KVM_NMI
 - KVM_KVMCLOCK_CTRL
 - KVM_SET_GUEST_DEBUG
 - KVM_SMI
-- KVM_X86_GET_MCE_CAP_SUPPORTED
-- KVM_X86_SETUP_MCE
 - KVM_X86_SET_MCE
 - KVM_MEMORY_ENCRYPT_OP
 - KVM_MEMORY_ENCRYPT_REG_REGION
