@@ -160,8 +160,8 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_vs_op_cpuid_set
 - [ ] mv_vs_op_cpuid_get_list
 - [ ] mv_vs_op_cpuid_set_list
-- [ ] mv_vs_op_fpu_get
-- [ ] mv_vs_op_fpu_set
+- [x] ~~mv_vs_op_fpu_get~~
+- [x] ~~mv_vs_op_fpu_set~~
 - [ ] mv_vs_op_mp_state_get
 - [ ] mv_vs_op_mp_state_set
 - [ ] mv_vs_op_clock_get
@@ -170,7 +170,7 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 
 In addition, MicroV will need to add support for the following additional features: 
 
-- [ ] vm switch support
+- [x] ~~vm switch support~~
 - [ ] control register emulation
 - [ ] msr emulation
 - [ ] cpuid emulation
