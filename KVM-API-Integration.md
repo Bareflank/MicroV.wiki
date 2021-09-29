@@ -388,10 +388,16 @@ We need to add an interrupt queue to the vs_t and trap on external interrupts. A
 Each vs_t will need an emulated_clock_t, so that it can track time. See the above for more details on this. 
 
 **vp migration:** <br>
-
 Still not sure if this is working perfect. Issues have been seen, but they may have been issues with compilation, and not migration (meaning the hypervisor compiler weird as a simple recompile fixed the two issues that were seen, going from reproducing each time the code was run, to never reproducing again). 
 
 We will have to translate TSC values with the TSC offset. To handle this, the shim will have to set the wallclocks using the clock set ABI, which will have a feature for doing the initial TSC calculations. This will basically force each CPU to spin on the shared page. Once written to, each vs_t will read the TSC and recode the value. When a VS is migrated, it will have to look up what the TSC value is on the to/from PPs and adjust the TSC offset as needed so that the guest's view of the TSC is the same. This is needed because most CPUs have invariant TSCs, but they do not have stable TSCs, meaning their values are not the same on all cores, and there is no way for the OS to ensure that the TSC value is always the same and perfect without support for this from hardware. 
+
+**TLB control:** <br>
+Any changes to the following need a TLB flush
+- CR0.PG, CR0.WP, CR0.CD, CR0.NW
+- CR3
+- CR4.PGE, CR4.PAE, CR4.PSE
+- EFER.NXE, EFER.LMA, EFER.LME
 
 # Step 3 (rust-vmm demo)
 The third step will be to get rust-vmm working. This will require MicroV to handle interrupts, meaning MicroV will have to emulate the LAPIC, IOAPIC, PIC and PIT.
