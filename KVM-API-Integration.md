@@ -308,7 +308,7 @@ This just calls vs_pool.mp_state_get(), vs_pool.mp_state_set(). Every VS (root a
    initial -> running -> wait     |
    |   ^ ^    |    ^     |        |
    |   | |    |    |     |        |
-   |   | ------    ------|        |
+   |   | ------    -------        |
    |   -------------------        |
    |                              |
    ---> init -> sipi --------------
