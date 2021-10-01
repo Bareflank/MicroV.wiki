@@ -302,18 +302,16 @@ Code to the PP will have to be added to ensure that XSAVE support is provided, a
 This just calls vs_pool.mp_state_get(), vs_pool.mp_state_set(). Every VS (root and guest) starts in mv_mp_state_t_initial. Once a VS is run, it is set to mv_mp_state_t_running. Eventually the VS will hit a state where it cannot process anything until an interrupt is fired. On x86, there are a couple of ways this can happen, but the one to start with (as MWAIT will be disabled) is the HLT instruction. Once HLT is executed, the VS enters mv_mp_state_t_wait. If a CLI/HLT occurs, we enter a shutdown event (as the only thing that get the VS to execute at that point is an NMI). On x86, we can also tell the VS to enter an INIT state by setting the MP state to mv_mp_state_t_init. When this happens, on Intel we need to set the guest activity state (see Bareflank v2.1 for details). There is nothing to do in the INIT state but wait for a SIPI. Once we see SIPI, the VS needs to be initialized to it's initial SIPI state. And then again, we enter mv_mp_state_t_running on the next execution. So the FSM would look like:
 
 ```
-                         ----------------------------------------------------
-                         |                                                  |
-                         |                                                  |
-                         | <---------------------------------------------   |
-                         v                                              |   |
-mv_mp_state_t_initial -> mv_mp_state_t_running -> mv_mp_state_t_wait ----   |
-|                        |                        |                         |
-| <-----------------------                        |                         |
-|                                                 |                         |
-| <------------------------------------------------                         |
-|                                                                           |
----> mv_mp_state_t_init -> mv_mp_state_t_sipi -------------------------------
+              ---------------------
+              |                   |
+              v                   |
+   initial -> running -> wait     |
+   |   ^ ^    |    ^     |        |
+   |   | |    |    |     |        |
+   |   | ------    ------|        |
+   |   -------------------        |
+   |                              |
+   ---> init -> sipi --------------
 ```
 
 For now, since we are not supporting SMP, we will always start in the mv_mp_state_t_initial, and once we see a run command, we will enter the mv_mp_state_t_running state and stay there until we see a HLT will move us into the wait state and back to the running state once we are run again. 
