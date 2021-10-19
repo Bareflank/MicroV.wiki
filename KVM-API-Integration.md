@@ -108,22 +108,22 @@ https://github.com/qemu/qemu
 Like step one, this will not include guest SMP support. Since QEMU will be handling guest interrupts and LAPIC, IOAPIC, PIC and PIT emulation, the gust will be slower than we would like, but this demo will provide the ability to run a full Linux Ubuntu 18.04/20.04 VM. This demo will include the ability to run a guest VM on any root VP, including root VP migration (meaning the root OS can move the guest VM from one root VP to another). The following additional IOCTLs will need to be implemented:
 
 - [x] ~~KVM_GET_API_VERSION~~
-- [ ] KVM_CHECK_EXTENSION
+- [x] ~~KVM_CHECK_EXTENSION~~
 - [ ] KVM_GET_MSR_INDEX_LIST
 - [ ] KVM_GET_MSRS
 - [ ] KVM_SET_MSRS
-- [ ] KVM_SET_TSS_ADDR
-- [ ] KVM_SET_IDENTITY_MAP_ADDR
+- [x] ~~KVM_SET_TSS_ADDR~~
+- [x] ~~KVM_SET_IDENTITY_MAP_ADDR~~
 - [ ] KVM_IOEVENTFD
 - [ ] KVM_GET_SUPPORTED_CPUID
 - [ ] KVM_SET_CPUID2
 - [ ] KVM_X86_GET_MCE_CAP_SUPPORTED
 - [ ] KVM_X86_SETUP_MCE
-- [ ] KVM_SET_MP_STATE
-- [ ] KVM_GET_MP_STATE
-- [ ] KVM_GET_FPU
-- [ ] KVM_SET_FPU
-- [ ] KVM_GET_TSC_KHZ
+- [x] ~~KVM_SET_MP_STATE~~
+- [x] ~~KVM_GET_MP_STATE~~
+- [x] ~~KVM_GET_FPU~~
+- [ ] ~~KVM_SET_FPU~~
+- [x] ~~KVM_GET_TSC_KHZ~~
 - [ ] KVM_SET_CLOCK
 - [ ] KVM_GET_CLOCK
 - [ ] KVM_INTERRUPT
@@ -158,10 +158,10 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [ ] mv_pp_op_cpuid_get_supported
 - [x] ~~mv_pp_op_tsc_get_khz~~
 - [x] ~~mv_pp_op_tsc_set_khz~~
-- [ ] mv_vs_op_msr_get
-- [ ] mv_vs_op_msr_set
-- [ ] mv_vs_op_msr_get_list
-- [ ] mv_vs_op_msr_set_list
+- [x] ~~mv_vs_op_msr_get~~
+- [x] ~~mv_vs_op_msr_set~~
+- [x] ~~mv_vs_op_msr_get_list~~
+- [x] ~~mv_vs_op_msr_set_list~~
 - [ ] mv_vs_op_cpuid_get
 - [ ] mv_vs_op_cpuid_set
 - [ ] mv_vs_op_cpuid_get_list
