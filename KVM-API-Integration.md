@@ -155,7 +155,7 @@ For KVM_RUN, we will need the following exit reasons implemented:
 From a MicroV point of view, we will need the following ABIs defined and implemented:
 
 - [x] ~~mv_pp_op_msr_get_supported~~
-- [ ] mv_pp_op_cpuid_get_supported
+- [x] ~~mv_pp_op_cpuid_get_supported~~
 - [x] ~~mv_pp_op_tsc_get_khz~~
 - [x] ~~mv_pp_op_tsc_set_khz~~
 - [x] ~~mv_vs_op_msr_get~~
