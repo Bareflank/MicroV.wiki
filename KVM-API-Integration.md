@@ -109,7 +109,7 @@ Like step one, this will not include guest SMP support. Since QEMU will be handl
 
 - [x] ~~KVM_GET_API_VERSION~~
 - [x] ~~KVM_CHECK_EXTENSION~~
-- [ ] KVM_GET_MSR_INDEX_LIST
+- [x] ~~KVM_GET_MSR_INDEX_LIST~~
 - [ ] KVM_GET_MSRS
 - [ ] KVM_SET_MSRS
 - [x] ~~KVM_SET_TSS_ADDR~~
