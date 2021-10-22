@@ -114,7 +114,7 @@ Like step one, this will not include guest SMP support. Since QEMU will be handl
 - [ ] KVM_SET_MSRS
 - [x] ~~KVM_SET_TSS_ADDR~~
 - [x] ~~KVM_SET_IDENTITY_MAP_ADDR~~
-- [ ] KVM_IOEVENTFD
+- [x] ~~KVM_IOEVENTFD~~
 - [ ] KVM_GET_SUPPORTED_CPUID
 - [ ] KVM_SET_CPUID2
 - [ ] KVM_X86_GET_MCE_CAP_SUPPORTED
