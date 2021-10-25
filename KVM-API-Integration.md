@@ -117,8 +117,6 @@ Like step one, this will not include guest SMP support. Since QEMU will be handl
 - [x] ~~KVM_IOEVENTFD~~
 - [ ] KVM_GET_SUPPORTED_CPUID
 - [ ] KVM_SET_CPUID2
-- [ ] KVM_X86_GET_MCE_CAP_SUPPORTED
-- [ ] KVM_X86_SETUP_MCE
 - [x] ~~KVM_SET_MP_STATE~~
 - [x] ~~KVM_GET_MP_STATE~~
 - [x] ~~KVM_GET_FPU~~
@@ -144,7 +142,6 @@ For KVM_CHECK_EXTENSION, we will need the following implemented:
 - [ ] KVM_CAP_JOIN_MEMORY_REGIONS_WORKS: return 1
 - [ ] KVM_CAP_SET_TSS_ADDR: return 1
 - [ ] KVM_CAP_MP_STATE: return 1
-- [ ] KVM_CAP_MCE: return MICROV_MAX_MCE_BANKS=32
 - [ ] KVM_CAP_IMMEDIATE_EXIT: return 1
 
 For KVM_RUN, we will need the following exit reasons implemented:
@@ -210,14 +207,8 @@ Also, userspace will likely be "waiting" on the event in a thread, so our integr
 **KVM_GET_SUPPORTED_CPUID:** <br>
 Call mv_pp_op_cpuid_get_supported and translate as needed.
 
-**KVM_X86_GET_MCE_CAP_SUPPORTED:** <br>
-Shim Only: QEMU requires that the APIs exist, but in general, we simply need to fake QEMU into thinking this is actually doing something when it is not. Actual MCE support can be added in the future. 
-
 **KVM_GET_TSC_KHZ:** <br>
 Call mv_pp_op_tsc_get_khz
-
-**KVM_X86_SETUP_MCE:** <br>
-Shim Only: QEMU requires that the APIs exist, but in general, we simply need to fake QEMU into thinking this is actually doing something when it is not. Actual MCE support can be added in the future. 
 
 **KVM_SET_CPUID2:** <br>
 Call mv_vs_op_cpuid_set
