@@ -110,43 +110,43 @@ Like step one, this will not include guest SMP support. Since QEMU will be handl
 - [x] ~~KVM_GET_API_VERSION~~
 - [x] ~~KVM_CHECK_EXTENSION~~
 - [x] ~~KVM_GET_MSR_INDEX_LIST~~
-- [ ] KVM_GET_MSRS
-- [ ] KVM_SET_MSRS
+- [x] ~~KVM_GET_MSRS~~
+- [x] ~~KVM_SET_MSRS~~
 - [x] ~~KVM_SET_TSS_ADDR~~
 - [x] ~~KVM_SET_IDENTITY_MAP_ADDR~~
 - [x] ~~KVM_IOEVENTFD~~
-- [ ] KVM_GET_SUPPORTED_CPUID
-- [ ] KVM_SET_CPUID2
+- [x] ~~KVM_GET_SUPPORTED_CPUID~~
+- [x] ~~KVM_SET_CPUID2~~
 - [x] ~~KVM_SET_MP_STATE~~
 - [x] ~~KVM_GET_MP_STATE~~
 - [x] ~~KVM_GET_FPU~~
-- [ ] ~~KVM_SET_FPU~~
+- [x] ~~KVM_SET_FPU~~
 - [x] ~~KVM_GET_TSC_KHZ~~
-- [ ] KVM_SET_CLOCK
-- [ ] KVM_GET_CLOCK
-- [ ] KVM_INTERRUPT
+- [x] ~~KVM_SET_CLOCK~~
+- [x] ~~KVM_GET_CLOCK~~
+- [x] ~~KVM_INTERRUPT~~
 
 Is this still needed?
 - [ ] KVM_SET_SIGNAL_MASK
 
 For KVM_CHECK_EXTENSION, we will need the following implemented:
-- [ ] KVM_CAP_EXT_CPUID: return 1
+- [x] ~~KVM_CAP_EXT_CPUID: return 1~~
 - [ ] KVM_CAP_NR_VCPUS: return mv_pp_op_online_pps()
-- [ ] KVM_CAP_NR_MEMSLOTS: return MICROV_MAX_SLOTS
-- [ ] KVM_CAP_GET_TSC_KHZ: return 1
-- [ ] KVM_CAP_MAX_VCPUS: return MICROV_MAX_VCPUS
-- [ ] KVM_CAP_MAX_VCPU_ID: return INT16_MAX
-- [ ] KVM_CAP_TSC_DEADLINE_TIMER: return 1
-- [ ] KVM_CAP_USER_MEMORY: return 1
-- [ ] KVM_CAP_DESTROY_MEMORY_REGION_WORKS: return 1
-- [ ] KVM_CAP_JOIN_MEMORY_REGIONS_WORKS: return 1
-- [ ] KVM_CAP_SET_TSS_ADDR: return 1
-- [ ] KVM_CAP_MP_STATE: return 1
-- [ ] KVM_CAP_IMMEDIATE_EXIT: return 1
+- [x] ~~KVM_CAP_NR_MEMSLOTS: return MICROV_MAX_SLOTS~~
+- [x] ~~KVM_CAP_GET_TSC_KHZ: return 1~~
+- [x] ~~KVM_CAP_MAX_VCPUS: return MICROV_MAX_VCPUS~~
+- [x] ~~KVM_CAP_MAX_VCPU_ID: return INT16_MAX~~
+- [x] ~~KVM_CAP_TSC_DEADLINE_TIMER: return 1~~
+- [x] ~~KVM_CAP_USER_MEMORY: return 1~~
+- [x] ~~KVM_CAP_DESTROY_MEMORY_REGION_WORKS: return 1~~
+- [x] ~~KVM_CAP_JOIN_MEMORY_REGIONS_WORKS: return 1~~
+- [x] ~~KVM_CAP_SET_TSS_ADDR: return 1~~
+- [x] ~~KVM_CAP_MP_STATE: return 1~~
+- [x] ~~KVM_CAP_IMMEDIATE_EXIT: return 1~~
 
 For KVM_RUN, we will need the following exit reasons implemented:
 - [x] ~~KVM_EXIT_INTR~~
-- [ ] KVM_EXIT_MMIO 
+- [x] ~~KVM_EXIT_MMIO~~
 - [ ] KVM_EXIT_SYSTEM_EVENT  
 
 From a MicroV point of view, we will need the following ABIs defined and implemented:
@@ -159,16 +159,16 @@ From a MicroV point of view, we will need the following ABIs defined and impleme
 - [x] ~~mv_vs_op_msr_set~~
 - [x] ~~mv_vs_op_msr_get_list~~
 - [x] ~~mv_vs_op_msr_set_list~~
-- [ ] mv_vs_op_cpuid_get
-- [ ] mv_vs_op_cpuid_set
-- [ ] mv_vs_op_cpuid_get_list
-- [ ] mv_vs_op_cpuid_set_list
+- [x] ~~mv_vs_op_cpuid_get~~
+- [x] ~~mv_vs_op_cpuid_set~~
+- [x] ~~mv_vs_op_cpuid_get_list~~
+- [x] ~~mv_vs_op_cpuid_set_list~~
 - [x] ~~mv_vs_op_fpu_get~~
 - [x] ~~mv_vs_op_fpu_set~~
 - [x] ~~mv_vs_op_mp_state_get~~
 - [x] ~~mv_vs_op_mp_state_set~~
-- [ ] mv_vs_op_clock_get
-- [ ] mv_vs_op_clock_set
+- [x] ~~mv_vs_op_clock_get~~
+- [x] ~~mv_vs_op_clock_set~~
 - [ ] mv_vs_op_interrupt
 - [x] ~~mv_vs_op_tsc_get_khz~~
 
